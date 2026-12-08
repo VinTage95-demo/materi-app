@@ -1,0 +1,12 @@
+{
+  "app": "Ti-MAT",
+  "version": "2.0.04",
+  "released": "2026-12-08",
+  "notes": [
+    "Ô đánh giá so đúng giá trị: bỏ phần tiêu đề (Thickness / Độ dày:, Type:, Size:…) trước khi so chữ, và so con số thật — khoảng 5-12mm, cận ≥ / tối thiểu / max, kích thước 1220x2440, có đổi mm/cm/m. Kết quả ghi rõ: Trong khoảng / Ngoài khoảng đề bài / Khác số liệu.",
+    "Dưới ô đánh giá có thêm dòng căn cứ từ tri thức Ti-Vi của nhóm vật liệu (quy cách thông dụng, dải thị trường): viền xanh khi số có sẵn, viền cam khi ngoài dãy — chỉ là căn cứ, không đổi kết luận.",
+    "Đánh giá khi xuất: đệ trình nằm trong khoảng đề bài chỉ được ĐỀ XUẤT Tuân thủ, chờ người dùng xác nhận; dòng đã xác nhận giữ nguyên."
+  ],
+  "fileName": "Ti-MAT Setup 2.0.4.exe",
+  "sha256": "4d12092d76bbca899af6fcffe739bd138fc6d043a6bb57069e001668856d71fe"
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<script type="module">
+  import JSZip from 'jszip';
+
+  const params = new URLSearchParams(location.search);
+  const project = params.get('project');
+  const form = params.get('form');
+  const done = (payload) => console.log('SMOKE:' + JSON.stringify(payload));
+
+  try {
+    const mod = await import('/src/matExport.js');
+    const response = await fetch(`/api/file?project=${encodeURIComponent(project)}&kind=form&name=${encodeURIComponent(form)}`);
+    if (!response.ok) throw new Error(`fetch form ${response.status}`);
+    const template = await response.arrayBuffer();
+    const output = await mod.buildMatWorkbook(template, {
+      records: [{
+        key: 'SMOKE-01',
+        code: 'SMOKE-01',
+        item: 'Smoke material',
+        location: 'Smoke location',
+        section: 'GL - GLASS / MIRROR',
+        contract: { details: 'Type: Smoke\nThickness: 10mm', manufacturer: '', imageRef: '', images: [] },
+        proposal: { details: 'Type: Smoke\nThickness: 10mm', manufacturer: '', image: '', images: [] },
+        review: { leadtime: '', coCq: '', remarks: '', evaluation: '' },
+      }],
+      onProgress: () => {},
+    });
+    const zip = await JSZip.loadAsync(await output.blob.arrayBuffer());
+    const workbookXml = await zip.file('xl/workbook.xml').async('string');
+    done({
+      ok: true,
+      hasPrintArea: workbookXml.includes('name="_xlnm.Print_Area"'),
+      printArea: workbookXml.match(/<definedName[^>]*name="_xlnm\.Print_Area"[^>]*>([^<]+)<\/definedName>/)?.[0] || '',
+      sheetCount: output.sheetCount,
+    });
+  } catch (error) {
+    done({ ok: false, error: error.message || String(error), stack: error.stack || '' });
+  }
+</script>

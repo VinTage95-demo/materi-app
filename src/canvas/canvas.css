@@ -1,0 +1,1243 @@
+/*
+ * Bàn mapping — ngôn ngữ hình của Ti-MAT: nền đen iOS, xám hệ thống cho độ
+ * nổi, một màu tint cam. Bốn màu vùng Tracking và năm màu trạng thái là những
+ * thứ duy nhất được phép rực, vì chúng mang nghĩa.
+ *
+ * Quy tắc bố cục quan trọng nhất ở đây: canvas là nhân vật chính. Mọi thứ khác
+ * — thanh công cụ, thông báo, danh sách lỗi — hoặc mảnh, hoặc nổi lên trên,
+ * không được chiếm hàng riêng và bóp chiều cao của canvas.
+ */
+
+:root {
+  --bg: #000;
+  --surface: #16181c;
+  --surface-2: #212429;
+  --surface-3: #2f3339;
+  --fill: rgba(120, 120, 128, 0.18);
+  --fill-strong: rgba(120, 120, 128, 0.3);
+  --glass-bg: rgba(24, 26, 30, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --label: #fff;
+  --label-2: rgba(235, 235, 245, 0.62);
+  --label-3: rgba(235, 235, 245, 0.32);
+  --separator: rgba(84, 84, 88, 0.5);
+  --tint: #ff7a1a;
+
+  --radius-lg: 14px;
+  --radius: 10px;
+  --radius-sm: 7px;
+
+  --tree-w: 244px;
+  --ins-w: 320px;
+
+  /* Nhịp chuyển động: nhanh cho phản hồi, chậm hơn cho thứ đổi hình dạng. */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 0.14s;
+  --calm: 0.32s;
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--label);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; border: 0; cursor: pointer; color: inherit; background: none; }
+input, select, textarea { font: inherit; }
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* ───────────────────────── khung ───────────────────────── */
+
+.canvas-app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  gap: 8px;
+  padding: 8px;
+}
+
+/* ───────────────────────── thanh trên ───────────────────────── */
+
+.canvas-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--tint);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.canvas-title { min-width: 0; }
+.canvas-title strong { display: block; font-size: 13px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+.canvas-title small { display: block; color: var(--label-3); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.canvas-spacer { flex: 1; min-width: 0; }
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  flex: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.chip:hover { background: var(--fill-strong); color: var(--label); }
+.chip:active { transform: scale(0.96); }
+.chip.is-on { background: var(--surface-3); color: var(--label); box-shadow: 0 0 0 1px var(--separator); }
+.chip input[type="file"] { display: none; }
+.chip i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.chip b { font-size: 10.5px; font-weight: 700; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.group-filter { background: rgba(255,255,255,0.045); }
+.group-chip:not(.is-on) { opacity: 0.42; text-decoration: line-through; }
+
+/* ───────────────────────── ba cột ───────────────────────── */
+
+.canvas-body {
+  --grip-w: 18px;
+  display: grid;
+  grid-template-columns: var(--tree-w) var(--grip-w) minmax(0, 1fr) var(--grip-w) var(--ins-w);
+  gap: 8px;
+  min-height: 0;
+  transition: grid-template-columns var(--calm) var(--ease-out);
+}
+/*
+ * Không đặt `--tree-w: 0px` ở đây nữa: biến ấy được ghi inline nên luật này
+ * không bao giờ thắng. `data-tree` / `data-ins` giờ chỉ còn để mờ panel và
+ * đổi con trỏ của tay nắm.
+ */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity var(--calm) var(--ease-out);
+}
+.canvas-body[data-tree="off"] .tree,
+.canvas-body[data-ins="off"] .inspector { opacity: 0; pointer-events: none; border-width: 0; }
+.canvas-body[data-ins="off"] .ins-resizer { opacity: 0; pointer-events: none; }
+
+.ins-resizer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: var(--grip-w, 18px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  cursor: col-resize;
+  touch-action: none;
+  transition: background var(--fast) var(--ease), opacity var(--calm) var(--ease-out), box-shadow var(--fast) var(--ease);
+}
+.ins-resizer::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 54px;
+  border-radius: 999px;
+  background: rgba(255, 122, 26, 0.82);
+  box-shadow:
+    0 -10px 0 rgba(255, 122, 26, 0.45),
+    0 10px 0 rgba(255, 122, 26, 0.45),
+    0 0 18px rgba(255, 122, 26, 0.36);
+}
+.ins-resizer:hover,
+.ins-resizer:active {
+  background: rgba(255, 122, 26, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.34);
+}
+
+.rail-title {
+  padding: 9px 11px 5px;
+  color: var(--label-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* ───────────────────────── cây nguồn ───────────────────────── */
+
+.tree-head { flex: none; padding-bottom: 8px; border-bottom: 1px solid var(--separator); }
+.tree-search {
+  width: calc(100% - 22px);
+  margin: 0 11px;
+  padding: 6px 9px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--label);
+  font-size: 12px;
+  transition: border-color var(--fast) var(--ease);
+}
+.tree-search:focus { border-color: var(--tint); outline: none; }
+.tree-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 4px 0 10px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.tree-folder { border-bottom: 1px solid var(--separator); padding-bottom: 6px; margin-bottom: 4px; }
+.tree-folder:last-child { border-bottom: 0; }
+.tree-folder-head { display: flex; align-items: center; gap: 8px; padding: 8px 11px 4px; }
+.tree-folder-head > div { min-width: 0; }
+.tree-folder-head strong { display: block; font-size: 12px; font-weight: 700; }
+.tree-folder-head small { display: block; color: var(--label-3); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-add {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 6px;
+  background: var(--fill);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.tree-add:hover { background: var(--tint); transform: rotate(90deg); }
+.tree-add input { display: none; }
+
+.tree-list { list-style: none; margin: 0; padding: 0; }
+.tree-row { display: flex; align-items: center; gap: 3px; padding-right: 6px; }
+.tree-twist { width: 14px; flex: none; color: var(--label-3); font-size: 9px; text-align: center; padding: 0; }
+.tree-zone { width: 6px; height: 6px; border-radius: 2px; flex: none; }
+.tree-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 5px;
+  text-align: left;
+  font-size: 12px;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.tree-label:hover { background: var(--fill); }
+.tree-label.is-placed { color: var(--tint); }
+.tree-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-ref { margin-left: auto; color: var(--label-3); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
+.tree-count, .tree-kind { margin-left: auto; color: var(--label-3); font-size: 10px; white-space: nowrap; }
+.tree-empty { margin: 0; padding: 2px 11px 6px; color: var(--label-3); font-size: 11px; }
+
+/* ───────────────────────── canvas ───────────────────────── */
+
+.canvas-main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-width: 0; min-height: 0; }
+.canvas-toolbar { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.canvas-toolbar::-webkit-scrollbar { display: none; }
+
+.canvas-stage {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: #0a0c0f;
+  overflow: hidden;
+}
+
+/* ───────────────────────── node ───────────────────────── */
+
+.cnode {
+  position: relative;
+  min-width: 168px;
+  max-width: 224px;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--separator);
+  border-left: 3px solid var(--status);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+  transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease), opacity var(--calm) var(--ease);
+}
+.cnode:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42); }
+.cnode-range { border-top: 2px solid var(--zone); }
+
+/*
+ * Node mới xuất hiện thì nổi lên, nhưng animation **không được chạm vào
+ * `.react-flow__node`**.
+ *
+ * React Flow định vị node bằng `transform: translate(x, y)` đặt inline. Một
+ * animation trên chính phần tử đó — nhất là với `fill-mode: both` — sẽ giữ
+ * khung hình cuối và ghi đè cái translate ấy, ghim mọi node về gốc canvas rồi
+ * xếp chồng lên nhau. Nên hiệu ứng đặt lên **thẻ bên trong**, thứ không mang
+ * nhiệm vụ định vị.
+ */
+.ctable, .cnode {
+  /*
+   * `backwards`, không phải `both`: chỉ mượn khung hình đầu trước khi chạy. Với
+   * `both` thì khung cuối (`opacity: 1`) được giữ mãi và đè lên `.is-soft` —
+   * bấm lọc sẽ không thấy gì dịu đi.
+   */
+  animation: node-in var(--calm) var(--ease-out) backwards;
+  transition: opacity var(--calm) var(--ease-out);
+}
+@keyframes node-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.is-dim .cnode { opacity: 0.18; }
+.is-connecting .cnode {
+  box-shadow: 0 0 0 2px var(--tint), 0 12px 28px rgba(0, 0, 0, 0.42);
+  animation: pulse 1.4s var(--ease) infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--tint), 0 12px 28px rgba(0, 0, 0, 0.42); }
+  50% { box-shadow: 0 0 0 5px rgba(255, 122, 26, 0.22), 0 12px 28px rgba(0, 0, 0, 0.42); }
+}
+.react-flow__node.selected .cnode { box-shadow: 0 0 0 2px var(--tint), 0 12px 28px rgba(0, 0, 0, 0.42); }
+
+.cnode-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.cnode-eyebrow { color: var(--label-3); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.cnode-dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--status); transition: background var(--calm) var(--ease); }
+.cnode-title { font-size: 12.5px; font-weight: 600; line-height: 1.3; word-break: break-word; }
+.cnode-ref {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--fill);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.cnode-meta { margin-top: 3px; color: var(--label-3); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cnode-note { margin-top: 5px; color: var(--label-2); font-size: 10px; line-height: 1.4; }
+.cnode-sample { margin: 5px 0 0; padding: 0; list-style: none; }
+.cnode-sample li { color: var(--label-2); font-size: 10px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.react-flow__handle { width: 7px; height: 7px; background: var(--label-3); border: 0; transition: background var(--fast) var(--ease), transform var(--fast) var(--ease); }
+.react-flow__handle:hover { background: var(--tint); transform: scale(1.4); }
+.react-flow__edge-path { transition: stroke var(--calm) var(--ease); }
+
+/* ───────────────────── nổi trên canvas ───────────────────── */
+
+.overlay {
+  position: absolute;
+  z-index: 5;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4);
+}
+
+.issue-panel {
+  left: 10px;
+  bottom: 10px;
+  width: min(360px, calc(100% - 20px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: rise var(--calm) var(--ease-out) both;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.issue-panel header { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-bottom: 1px solid var(--separator); font-size: 12px; }
+.issue-panel header button { margin-left: auto; color: var(--label-3); font-size: 11px; }
+.issue-panel header button:hover { color: var(--label); }
+.issue-panel ul { list-style: none; margin: 0; padding: 3px; max-height: 168px; overflow: auto; overscroll-behavior: contain; }
+.issue-panel li button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 7px;
+  border-radius: 6px;
+  color: var(--label-2);
+  font-size: 11.5px;
+  text-align: left;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.issue-panel li button:hover { background: var(--fill); color: var(--label); }
+.issue-panel i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+
+.issue-badge {
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  animation: rise var(--calm) var(--ease-out) both;
+  transition: transform var(--fast) var(--ease);
+}
+.issue-badge:hover { transform: translateY(-2px); }
+
+/* Thông báo nổi lên rồi tự lùi — không chiếm một hàng của bố cục. */
+.toast {
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100% - 20px));
+  padding: 8px 14px;
+  color: var(--label-2);
+  font-size: 12px;
+  animation: toast-in var(--calm) var(--ease-out) both;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.canvas-hint {
+  right: 10px;
+  top: 10px;
+  padding: 6px 11px;
+  color: var(--tint);
+  font-size: 11.5px;
+  font-weight: 600;
+  animation: rise var(--calm) var(--ease-out) both;
+}
+
+/* ───────────────────────── panel phải ───────────────────────── */
+
+/* Panel cuộn thẳng, không cần lớp bọc riêng trong JSX. */
+.inspector {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 14px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.inspector > * { flex: none; }
+
+.tree-scroll::-webkit-scrollbar,
+.inspector::-webkit-scrollbar {
+  width: 12px;
+}
+
+.tree-scroll::-webkit-scrollbar-track,
+.inspector::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+}
+
+.tree-scroll::-webkit-scrollbar-thumb,
+.inspector::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(235, 235, 245, 0.54);
+  background-clip: padding-box;
+}
+
+.tree-scroll::-webkit-scrollbar-thumb:hover,
+.inspector::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 122, 26, 0.82);
+}
+.ins-empty, .ins-hint { margin: 0 11px 9px; color: var(--label-3); font-size: 11.5px; line-height: 1.55; }
+.ins-status {
+  margin: 0 11px 10px;
+  padding: 6px 9px;
+  border-left: 3px solid var(--status);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--fill);
+  font-size: 11.5px;
+  animation: rise var(--fast) var(--ease-out) both;
+}
+.ins-meta { margin: 0 11px 9px; color: var(--label-3); font-size: 11px; }
+
+.ins-field { display: grid; gap: 4px; margin: 0 11px 11px; }
+.ins-field > span { color: var(--label-2); font-size: 11px; font-weight: 600; }
+.ins-field small { color: var(--label-3); font-size: 10.5px; line-height: 1.45; }
+.ins-field input, .ins-field select, .ins-field textarea {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--label);
+  font-size: 12px;
+  transition: border-color var(--fast) var(--ease);
+}
+.ins-field input:focus, .ins-field select:focus, .ins-field textarea:focus { border-color: var(--tint); outline: none; }
+.ins-field textarea { min-height: 56px; resize: vertical; }
+.ins-field input.is-bad { border-color: #ff453a; }
+
+.ins-chain { list-style: none; margin: 0 11px 11px; padding: 0; display: grid; gap: 5px; }
+.ins-chain li {
+  padding: 6px 8px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 11.5px;
+  animation: rise var(--calm) var(--ease-out) both;
+}
+.ins-chain li:nth-child(2) { animation-delay: 0.04s; }
+.ins-chain li:nth-child(3) { animation-delay: 0.08s; }
+.ins-chain li:nth-child(4) { animation-delay: 0.12s; }
+.ins-chain-kind { display: block; color: var(--label-3); font-size: 9px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+.ins-chain code { display: inline-block; margin-top: 2px; padding: 1px 5px; border-radius: 4px; background: var(--fill); font-family: var(--mono); font-size: 10.5px; }
+.ins-chain small { display: block; margin-top: 2px; color: var(--label-3); font-size: 10px; }
+
+.ins-preview { margin: 0 11px 11px; }
+.ins-preview ol { margin: 0; padding-left: 16px; }
+.ins-preview li { color: var(--label-2); font-size: 11px; line-height: 1.6; word-break: break-word; }
+
+.ins-legend { display: grid; gap: 5px; margin: 0 11px; }
+.ins-legend div { display: flex; align-items: center; gap: 8px; color: var(--label-2); font-size: 11px; }
+.ins-legend i { width: 7px; height: 7px; border-radius: 50%; }
+
+.ins-danger {
+  margin: 2px 11px 0;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 69, 58, 0.15);
+  color: #ff453a;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background var(--fast) var(--ease);
+}
+.ins-danger:hover { background: rgba(255, 69, 58, 0.26); }
+
+/* React Flow tự đặt màu sáng — kéo về nền tối. */
+.react-flow__controls { box-shadow: none; }
+.react-flow__controls-button {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--separator);
+  fill: var(--label);
+  transition: background var(--fast) var(--ease);
+}
+.react-flow__controls-button:hover { background: var(--surface-3); }
+/*
+ * Minimap nhỏ lại và mờ đi khi không dùng tới.
+ *
+ * Mặc định nó to bằng một bảng và nằm đè lên góc phải — đúng chỗ cột ô đích của
+ * form. Che mất thứ người dùng đang phải nhắm để thả đường nối thì cái lợi
+ * định hướng không bù nổi.
+ */
+.react-flow__minimap {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  width: 148px;
+  height: 104px;
+  opacity: 0.5;
+  transition: opacity var(--calm) var(--ease);
+}
+.react-flow__minimap:hover { opacity: 1; }
+.react-flow__attribution { display: none; }
+
+@media (max-width: 1080px) {
+  .canvas-body { grid-template-columns: var(--tree-w) var(--grip-w) minmax(0, 1fr); }
+  .canvas-body .inspector,
+  .canvas-body .ins-resizer { display: none; }
+  .canvas-title small { display: none; }
+}
+@media (max-width: 760px) {
+  .canvas-body { grid-template-columns: minmax(0, 1fr); }
+  .canvas-body .tree,
+  .canvas-body .tree-resizer { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ───────────── node dạng bảng ───────────── */
+/*
+ * Một node là một bảng: thẻ mang tên sheet, bên trong từng trường kèm nội dung
+ * thật và cổng nối riêng. Người dùng nhìn thẻ là biết mình có gì, thay vì phải
+ * nhớ B9:B94 là cột nào.
+ */
+.ctable {
+  width: 300px;
+  border: 1px solid var(--separator);
+  border-top: 3px solid var(--status);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  /*
+   * Không `overflow: hidden`. Điểm neo cố ý nhô ra khỏi mép thẻ để dễ nhắm, nên
+   * cắt tràn ở đây là cắt mất chính cái nắm để kéo. Bo góc chuyển xuống cho
+   * phần đầu và hàng cuối tự lo.
+   */
+  transition: box-shadow var(--fast) var(--ease), opacity var(--calm) var(--ease);
+}
+.ctable-head { border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; }
+.ctable-field:last-child { border-bottom: 0; border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px); }
+.react-flow__node.selected .ctable { box-shadow: 0 0 0 2px var(--tint), 0 12px 30px rgba(0, 0, 0, 0.45); }
+.is-dim .ctable { opacity: 0.2; }
+
+.ctable-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--separator); background: rgba(255, 255, 255, 0.03); }
+.ctable-title { min-width: 0; }
+.ctable-title strong { display: block; font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctable-title small { display: block; color: var(--label-3); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctable-count { margin-left: auto; padding: 1px 7px; border-radius: 999px; background: var(--fill); color: var(--label-2); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/*
+ * Danh sách trường **không được là khung cuộn**.
+ *
+ * Điểm neo nằm ở `right: -7px`, tức ngoài mép hộp, nên `overflow: auto` cắt sạch
+ * chúng: người dùng thấy vài chấm màu nhưng đó là chấm trạng thái, còn cái nắm
+ * để kéo thì đã bị xén mất. Tệ hơn, React Flow ghi nhớ vị trí neo lúc dựng
+ * node; cuộn danh sách không cập nhật lại, nên đường nối sẽ trỏ lệch hàng.
+ * Bảng cứ cao hết cỡ — canvas vốn có sẵn phóng to và kéo rê để đi lại.
+ */
+.ctable-fields { list-style: none; margin: 0; padding: 0; }
+.ctable-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-bottom: 1px solid var(--line-soft, rgba(84, 84, 88, 0.28));
+  border-left: 3px solid var(--zone);
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+.ctable-field:last-child { border-bottom: 0; }
+.ctable-field:hover { background: var(--fill); }
+.ctable-field.is-active { background: rgba(255, 122, 26, 0.14); }
+
+.ctable-field-main { min-width: 0; flex: 1; }
+.ctable-field-label { display: block; font-size: 11.5px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctable-field-sample { display: block; color: var(--label-3); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctable-field-side { display: flex; align-items: center; gap: 6px; flex: none; }
+.ctable-field-side code { color: var(--label-3); font-family: var(--mono); font-size: 9.5px; }
+.ctable-field-side em { color: var(--label-3); font-size: 9.5px; font-style: normal; font-variant-numeric: tabular-nums; }
+.ctable-field-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fstatus); flex: none; transition: background var(--calm) var(--ease); }
+.ctable-empty { padding: 12px 10px; color: var(--label-3); font-size: 11px; }
+
+/*
+ * Điểm neo.
+ *
+ * Mặc định của React Flow là một chấm 5px — có tồn tại nhưng không ai bắt
+ * trúng. Neo ở đây to bằng một nút bấm thật, luôn nhìn thấy, và mang màu vùng
+ * của trường nó thuộc về, để biết mình đang kéo cái gì trước khi thả.
+ */
+.ctable .react-flow__handle {
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--surface-2);
+  background: var(--zone, var(--label-3));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.ctable-output .react-flow__handle { background: var(--fstatus, var(--label-3)); }
+.ctable .react-flow__handle-left { left: -7px; }
+.ctable .react-flow__handle-right { right: -7px; }
+.ctable[data-source-side="left"] .ctable-field { padding-left: 24px; }
+.ctable[data-source-side="right"] .ctable-field { padding-right: 24px; }
+.ctable[data-target-side="left"] .ctable-field { padding-left: 24px; }
+.ctable[data-target-side="right"] .ctable-field { padding-right: 24px; }
+.ctable .react-flow__handle:hover,
+.ctable-field:hover .react-flow__handle {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.28);
+}
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto { transform: scale(1.5); box-shadow: 0 0 0 6px rgba(255, 122, 26, 0.35); }
+
+/* Chừa chỗ cho neo, để nó không đè lên chữ. */
+.ctable-field { padding-left: 16px; padding-right: 16px; }
+
+/* Đường đang kéo dở nhìn thấy rõ */
+.react-flow__connectionline path { stroke: var(--tint); stroke-width: 2.4; }
+
+/* Danh sách trường trong panel phải */
+.ins-fields { list-style: none; margin: 0 11px 11px; padding: 0; display: grid; gap: 2px; }
+.ins-fields button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 7px;
+  border-radius: 6px;
+  color: var(--label-2);
+  font-size: 11.5px;
+  text-align: left;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.ins-fields button:hover { background: var(--fill); color: var(--label); }
+.ins-fields i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.ins-fields span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ins-fields code { color: var(--label-3); font-family: var(--mono); font-size: 9.5px; }
+
+/* Nút bỏ một file khỏi cây */
+.tree-drop {
+  margin-left: 4px;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 5px;
+  color: var(--label-3);
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.tree-row:hover .tree-drop { opacity: 1; }
+.tree-drop:hover { background: rgba(255, 69, 58, 0.2); color: #ff453a; }
+
+/* Cột Excel đứng sau tên trường: giữ đường về gốc, không chiếm chỗ của tên */
+.ctable-field-origin {
+  display: block;
+  color: var(--label-3);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ctable-field { padding-top: 7px; padding-bottom: 7px; }
+
+/* Lọc làm dịu, không ẩn: dòng vẫn còn đó và vẫn nối được */
+.ctable-field.is-muted { opacity: 0.3; }
+.ctable-field.is-muted:hover { opacity: 1; }
+
+/* Lọc theo nhóm chỉ lùi nửa bước: bảng kia vẫn đọc được và vẫn thả nối vào được */
+.is-soft .ctable, .is-soft .cnode { opacity: 0.62; }
+.is-soft:hover .ctable, .is-soft:hover .cnode { opacity: 1; }
+
+/* =========================================================== cửa sổ nổi */
+
+/*
+ * Cửa sổ chi tiết.
+ *
+ * Nền tối phía sau không phải để trang trí: canvas đầy đường nối và chấm màu,
+ * mở một cửa sổ mà nền vẫn sáng nguyên thì mắt không biết đang đọc cái nào.
+ */
+.cwin-back {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  /*
+   * Nền tối đặc, không `backdrop-filter`.
+   *
+   * Blur nền tạo thêm một lớp compositing, và lớp ấy làm cả cửa sổ hiện ra
+   * trong suốt trên một số cách dựng hình. Chỉ để trang trí mà đánh đổi bằng
+   * nguy cơ không đọc nổi nội dung thì không đáng.
+   */
+  background: rgba(0, 0, 0, 0.72);
+  animation: fade-in var(--fast) var(--ease-out) backwards;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.cwin {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: 100%;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  animation: node-in var(--calm) var(--ease-out) backwards;
+}
+.cwin-wide { width: min(1180px, 100%); }
+
+.cwin-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--separator);
+}
+.cwin-title { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cwin-title strong { font-size: 15px; }
+.cwin-title small { color: var(--label-3); font-size: 12px; }
+.cwin-close {
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--label-2);
+  font-size: 12.5px;
+}
+.cwin-close:hover { background: var(--surface-2); color: var(--label); }
+
+.cwin-body { padding: 14px 16px; overflow: auto; }
+.cwin-body-flush { padding: 0; }
+.cwin-body-flush .grid-wrap { max-height: none; margin: 0; border-radius: 0; }
+
+.cwin-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--separator);
+  color: var(--label-3);
+  font-size: 12px;
+}
+.cwin-note { margin-left: auto; }
+
+/* ---------------------------------------- cửa sổ chi tiết của một trường */
+
+.fw-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status) 18%, transparent);
+  color: var(--status);
+  font-size: 12px;
+}
+.fw-status em { color: var(--label-2); font-style: normal; }
+
+.fw-row { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line-soft, rgba(84, 84, 88, 0.24)); }
+.fw-label { flex: 0 0 88px; color: var(--label-3); font-size: 12px; }
+.fw-value { min-width: 0; flex: 1; font-size: 13px; }
+.fw-value code { padding: 1px 6px; border-radius: 5px; background: var(--surface-3); font-size: 12px; }
+.fw-link { margin-left: 8px; color: var(--tint); font-size: 12px; text-decoration: underline; }
+.fw-samples { margin: 6px 0 0; padding-left: 16px; color: var(--label-2); font-size: 12px; }
+.fw-samples li { margin-bottom: 2px; }
+
+.fw-head { margin: 16px 0 8px; font-size: 12px; color: var(--label-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.fw-empty { margin: 0; color: var(--label-3); font-size: 12.5px; }
+
+.fw-link-card {
+  margin-bottom: 9px;
+  padding: 10px 11px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.fw-link-name { font-size: 13px; margin-bottom: 5px; }
+.fw-chain { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+.fw-chain span { padding: 1px 7px; border-radius: 999px; background: var(--surface-3); font-size: 11px; color: var(--label-2); }
+.fw-ref { display: inline-block; margin-bottom: 6px; padding: 1px 6px; border-radius: 5px; background: var(--surface-3); font-size: 11.5px; }
+.fw-note {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 9px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--label);
+  font: inherit;
+  font-size: 12.5px;
+  resize: vertical;
+}
+.fw-cut { margin-top: 7px; color: #ff9f9a; font-size: 12px; }
+.fw-cut:hover { text-decoration: underline; }
+.fw-danger { color: #ff453a; font-size: 12.5px; }
+.fw-danger:hover { text-decoration: underline; }
+
+/* -------------------------------------------------- cửa sổ xem thử form */
+
+.preview-win {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  width: 296px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+  animation: rise var(--calm) var(--ease-out) backwards;
+}
+.preview-head { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; border-bottom: 1px solid var(--separator); }
+.preview-head strong { display: block; font-size: 13.5px; }
+.preview-head small { color: var(--label-3); font-size: 11.5px; }
+.preview-head button { margin-left: auto; color: var(--label-3); font-size: 13px; }
+.preview-head button:hover { color: var(--label); }
+
+.preview-pick { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--separator); }
+.preview-pick span { color: var(--label-3); font-size: 11.5px; }
+.preview-pick select {
+  min-width: 0;
+  flex: 1;
+  padding: 4px 7px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--label);
+  font-size: 12px;
+}
+
+.preview-list { flex: 1; margin: 0; padding: 0; list-style: none; overflow: auto; }
+.preview-empty { padding: 14px 12px; color: var(--label-3); font-size: 12px; }
+
+.preview-cell { padding: 8px 12px; border-bottom: 1px solid var(--line-soft, rgba(84, 84, 88, 0.22)); cursor: pointer; }
+.preview-cell:hover { background: var(--surface-2); }
+.preview-cell-head { display: flex; align-items: baseline; gap: 8px; }
+.preview-cell-label { min-width: 0; flex: 1; font-size: 12.5px; }
+.preview-cell-head code { color: var(--label-3); font-size: 11px; }
+.preview-side { display: block; margin-top: 1px; color: var(--label-3); font-size: 10.5px; }
+.preview-cell-value { margin-top: 3px; font-size: 12px; color: var(--label-2); white-space: pre-wrap; word-break: break-word; }
+.preview-cell-value em { color: var(--label-3); font-style: normal; }
+
+/* Ô trống và ô nhiều nguồn là hai thứ phải nhìn thấy trước khi xuất file. */
+.preview-cell.is-empty { border-left: 3px solid rgba(255, 159, 10, 0.7); }
+.preview-cell.is-clash { border-left: 3px solid rgba(255, 214, 10, 0.85); }
+.preview-sources { margin: 5px 0 0; padding: 0; list-style: none; }
+.preview-sources li { display: flex; gap: 6px; font-size: 11px; color: var(--label-3); }
+.preview-sources span { flex: 0 0 96px; color: var(--label-2); }
+.preview-note { display: block; margin-top: 3px; color: #f2d675; font-size: 11px; }
+
+/* ------------------------------------------ nút trên tiêu đề bảng, nhóm */
+
+.ctable-act {
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--label-3);
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.ctable:hover .ctable-act { opacity: 1; }
+.ctable-act:hover { background: var(--surface-3); color: var(--label); }
+
+.ctable-group {
+  padding: 5px 12px;
+  background: var(--surface-3);
+  color: var(--label-3);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.toast-undo { margin-left: 12px; color: var(--tint); font-size: 12px; text-decoration: underline; }
+
+/* ============================ nhúng trong tab Mapping của app chính */
+
+/*
+ * Bàn mapping khi sống bên trong app chính.
+ *
+ * Nó cần một chiều cao thật để canvas có chỗ. Đặt theo `vh` chứ không `100%`:
+ * cha của nó là dòng chảy tài liệu bình thường, `height: 100%` ở đó rút về 0 và
+ * canvas biến mất hoàn toàn — không báo lỗi gì, chỉ là một khoảng trống.
+ */
+.mapping-canvas {
+  height: min(76vh, 900px);
+  min-height: 460px;
+  margin-top: 10px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius);
+  background: var(--bg, #0e1013);
+  overflow: hidden;
+}
+.mapping-canvas .canvas-app { height: 100%; padding: 6px; }
+
+/* Thanh tiêu đề riêng bị bỏ: tên công cụ đã nằm trên đầu app chính rồi. */
+.canvas-app.is-embedded .canvas-top { display: none; }
+.canvas-app.is-embedded { grid-template-rows: minmax(0, 1fr); }
+
+.mapping-canvas-note {
+  margin: 8px 0 0;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 214, 10, 0.12);
+  color: #f2d675;
+  font-size: 12.5px;
+}
+
+/* Quy tac trich cua mot duong noi */
+.fw-rule { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
+.fw-rule select,
+.fw-rule input {
+  min-width: 0;
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--label);
+  font-size: 12.5px;
+}
+.fw-rule-hint { margin: 0 0 6px; color: var(--label-3); font-size: 11.5px; }
+
+/*
+ * Bấm một dòng: dòng ấy sáng cam, những dòng nó nối tới viền xanh, còn lại lùi.
+ *
+ * Với 14 trường nguồn và 48 ô đích thì "nối tới đâu" không thể đọc ra từ hình
+ * mấy chục đường cong chồng nhau. Ba mức đậm nhạt trả lời câu ấy trong một cái
+ * liếc, và đó là lúc người dùng quyết định có sửa mối nối hay không.
+ */
+.ctable-field.is-linked {
+  background: rgba(48, 209, 88, 0.13);
+  box-shadow: inset 2px 0 0 rgba(48, 209, 88, 0.85);
+}
+
+.ctable-field.is-away { opacity: 0.26; }
+.ctable-field.is-away:hover { opacity: 1; }
+
+/* Dòng đang chọn nổi hơn cả dòng được nối, để biết mình đang đứng ở đâu. */
+.ctable-field.is-active { box-shadow: inset 2px 0 0 rgba(255, 122, 26, 0.95); }
+
+/* ------------------------------------------------ đơn mapping */
+
+.rules-bar {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.rules-state { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+.rules-state strong { font-size: 13px; }
+.rules-count { color: #9fe0ae; font-size: 11.5px; }
+.rules-count.muted { color: var(--label-3); }
+.rules-applied { margin-left: auto; color: var(--label-3); font-size: 11.5px; font-style: normal; }
+
+.rules-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.rules-actions button,
+.rules-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  color: var(--label-2);
+  font-size: 11.5px;
+}
+
+.rules-actions button:hover:not(:disabled),
+.rules-list button:hover { border-color: var(--label-3); color: var(--label); }
+.rules-actions button:disabled { opacity: 0.4; cursor: default; }
+
+.rules-name { display: flex; gap: 7px; }
+.rules-name input {
+  flex: 1;
+  padding: 5px 10px;
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--label);
+  font-size: 12px;
+}
+
+.rules-list {
+  margin: 0;
+  padding: 9px 0 0;
+  border-top: 1px solid var(--separator);
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  max-height: 168px;
+  overflow: auto;
+}
+
+/*
+ * Đơn **đang chạy** phải nhìn ra ngay giữa danh sách (1.3.25): nút "Cập nhật
+ * đơn" ghi đè đúng nó, nên nhầm dòng là ghi đè nhầm bản của người khác.
+ */
+.rules-list li { display: flex; align-items: center; gap: 9px; padding: 3px 7px; border-radius: 9px; }
+.rules-list li.is-applied { background: color-mix(in srgb, var(--tint, #ff7a1a) 12%, transparent); }
+
+.rules-live {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 122, 26, 0.2);
+  color: #ffb340;
+  font-size: 11px;
+  font-style: normal;
+}
+
+.rules-actions .primary-action {
+  border-color: rgba(255, 122, 26, 0.5);
+  background: rgba(255, 122, 26, 0.16);
+  color: #ffb340;
+}
+.rules-actions .primary-action:hover:not(:disabled) { background: rgba(255, 122, 26, 0.26); color: #fff; }
+
+.rules-name small { align-self: center; color: var(--label-3); font-size: 11px; }
+.rules-list li div { min-width: 0; flex: 1; }
+.rules-list strong { display: block; font-size: 12.5px; }
+.rules-list small { color: var(--label-3); font-size: 11px; }
+.rules-list .rules-drop { padding: 4px 7px; color: var(--label-3); }
+.rules-list .rules-drop:hover { border-color: rgba(255, 69, 58, 0.5); color: #ff9d95; }
+
+/*
+ * Thu gọn theo **bề ngang của chính khung chứa**, không theo bề ngang cửa sổ.
+ *
+ * Tab Mapping nhúng nằm trong panel Trích lọc, nên nó chỉ được khoảng 615px
+ * dù cửa sổ rộng 1280px. Breakpoint `@media` nhìn cửa sổ nên không bao giờ nổ,
+ * và cây nguồn 244px cộng bảng chi tiết 296px ăn hết chỗ: cột canvas còn 45px.
+ * Đo được đúng con số ấy — React Flow không đo nổi node trong 45px nên không vẽ
+ * một đường nối nào, trong khi đồ thị vẫn có đủ 37 đường.
+ */
+.canvas-app.is-embedded { container-type: inline-size; }
+
+@container (max-width: 1080px) {
+  .canvas-body { grid-template-columns: var(--tree-w) var(--grip-w) minmax(0, 1fr); }
+  /* Hẹp thì bỏ panel chi tiết **và** tay nắm của nó — không để lại một cột trống. */
+  .canvas-body .inspector,
+  .canvas-body .ins-resizer { display: none; }
+  .canvas-title small { display: none; }
+}
+
+@container (max-width: 760px) {
+  .canvas-body { grid-template-columns: minmax(0, 1fr); }
+  .canvas-body .tree,
+  .canvas-body .tree-resizer { display: none; }
+}
+
+/* 1.2.3 — giá trị thật có địa chỉ ô; thanh chờ ghi khi mất nhiều mối nối. */
+.ins-cells { display: grid; gap: 3px; padding-left: 0; list-style: none; }
+.ins-cells li { font-size: 12px; overflow-wrap: anywhere; }
+.ins-cells code { font-size: 11px; opacity: 0.75; margin-right: 4px; }
+
+/* 1.3.0: đơn mặc định theo loại form + gợi ý theo số lần đã áp. */
+.rules-default,
+.rules-suggest {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-style: normal;
+}
+.rules-default { background: rgba(255, 159, 10, 0.18); color: #ffb340; }
+.rules-suggest { background: rgba(48, 209, 88, 0.16); color: #4cd964; }
+.rules-list button.is-default { color: #ffb340; border-color: rgba(255, 159, 10, 0.45); }
+
+/*
+ * 1.3.3 (user 20/09: dây vẫn lệch điểm nối). Cả app co giãn bằng
+ * `transform: scale(--ui-scale)` (Giao diện → cỡ hiển thị). React Flow đo vị trí
+ * điểm nối bằng toạ độ màn hình nên mọi điểm lệch theo tỉ lệ ấy — càng xa đầu
+ * bảng càng lệch (≈ một dòng ở giữa bảng khi cỡ 90%). Bàn mapping bù ngược
+ * đúng tỉ lệ để bên trong luôn là 1:1; bàn có zoom riêng để phóng to/thu nhỏ.
+ */
+.mapping-canvas > .canvas-app {
+  width: calc(100% * var(--ui-scale, 1));
+  height: calc(100% * var(--ui-scale, 1));
+  transform: scale(calc(1 / var(--ui-scale, 1)));
+  transform-origin: top left;
+}
+.rules-rename { font: inherit; font-weight: 700; font-size: 13px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--tint); background: var(--surface-2, #1c1e22); color: var(--label); width: 200px; }
+
+/*
+ * Tay nắm hai mép (1.3.22): kéo để đổi rộng, bấm để thu. Bàn nhúng trong app
+ * không có thanh công cụ trên cùng, nên đây là lối duy nhất để lấy lại chỗ.
+ */
+.tree-resizer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: var(--grip-w, 18px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  cursor: col-resize;
+  touch-action: none;
+  transition: background var(--fast) var(--ease);
+}
+
+.tree-resizer:hover,
+.ins-resizer:hover { background: rgba(255, 255, 255, 0.09); }
+
+.canvas-body[data-tree="off"] .tree-resizer { cursor: pointer; }
+.canvas-body[data-ins="off"] .ins-resizer { opacity: 1; pointer-events: auto; cursor: pointer; }
+
+.panel-grip {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--label-2, rgba(255, 255, 255, 0.7));
+  pointer-events: none;
+}
+
+.tree-resizer:hover .panel-grip,
+.ins-resizer:hover .panel-grip { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+/*
+ * Nút ẩn panel **có chữ** (1.3.23). Tắt thì nút chuyển sang "Hiện …" và tối
+ * lại, để trạng thái đọc được từ chính nút chứ không phải từ chỗ trống bên cạnh.
+ */
+.panel-switch .chip { gap: 5px; }
+.panel-switch .chip.is-off { opacity: 0.6; }
+
+/*
+ * Nút sửa ngay trong bảng "điểm cần xem" (1.3.29). Cảnh báo không kèm việc
+ * để làm thì chỉ là chữ; nút phải nhìn ra là nút và nằm cạnh đúng dòng của nó.
+ */
+.issue-panel li { display: flex; align-items: center; gap: 7px; }
+.issue-panel li > button:first-child { flex: 1; min-width: 0; text-align: left; }
+
+.issue-fix {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 122, 26, 0.5);
+  border-radius: 999px;
+  background: rgba(255, 122, 26, 0.14);
+  color: #ffb340;
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.issue-fix:hover { background: rgba(255, 122, 26, 0.26); color: #fff; }

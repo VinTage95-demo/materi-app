@@ -1,0 +1,266 @@
+/* Bàn mapping form MAT — một màn (1.3.43) + mảnh tự học. Dùng token của styles.css. */
+
+.mat-board { display: grid; gap: 10px; min-width: 0; }
+
+/* Thanh mã: dính trên đầu khi cuộn bảng dài, để luôn biết đang xem mã nào. */
+.mat-bar {
+  position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 8px 10px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--separator); font-size: 12.5px;
+}
+.mat-bar select, .mat-bar input {
+  background: var(--fill); color: var(--label); border: 1px solid var(--separator); border-radius: var(--radius-sm);
+  padding: 6px 9px; font: inherit; font-size: 12.5px; min-width: 0;
+}
+.mat-bar-ma { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.mat-bar-ma select { min-width: 200px; max-width: 280px; font-weight: 600; }
+.mat-bar-gap { flex: 1; }
+.mat-nav { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.mat-nav button { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--separator); background: var(--fill); color: var(--label); cursor: pointer; }
+.mat-nav button:disabled { opacity: 0.4; cursor: default; }
+.mat-reset-all {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: 12px;
+  color: var(--label); background: color-mix(in srgb, var(--tint) 14%, var(--fill)); border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent);
+}
+
+.mat-bar-stat { opacity: 0.6; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+/*
+ * Đặt song song (1.3.44): trường Tracking | thanh kéo | khe dây | bảng form |
+ * thanh kéo | khung chỉnh. Độ rộng hai cột ngoài do người dùng kéo (biến CSS).
+ */
+.mat-work {
+  position: relative; display: grid; align-items: start; min-width: 0;
+  grid-template-columns: var(--src-w, 250px) 10px 34px minmax(0, 1fr) 10px var(--insp-w, 300px);
+}
+@media (max-width: 1100px) {
+  .mat-work { grid-template-columns: var(--src-w, 220px) 10px 30px minmax(0, 1fr); }
+  .mat-work > .mat-split.is-insp { display: none; }
+  .mat-work > .mat-inspector { grid-column: 1 / -1; margin-top: 10px; position: static; }
+}
+body.mat-resizing, body.mat-resizing * { cursor: col-resize !important; user-select: none !important; }
+
+.mat-split {
+  align-self: stretch; display: grid; place-items: center; cursor: col-resize; color: var(--label); opacity: 0.35;
+  border-radius: 999px; touch-action: none; min-height: 120px;
+}
+.mat-split:hover, .mat-split:focus-visible { opacity: 0.9; background: color-mix(in srgb, var(--tint) 14%, transparent); outline: none; }
+.mat-gutter { align-self: stretch; }
+
+.mat-src {
+  display: grid; gap: 6px; align-content: start; min-width: 0; box-sizing: border-box; padding: 8px;
+  background: var(--surface); border: 1px solid var(--separator); border-radius: var(--radius);
+}
+.mat-src header { display: grid; gap: 1px; }
+.mat-src header b { font-size: 12.5px; }
+.mat-src header small { font-size: 11px; opacity: 0.6; }
+.mat-src .slot-find { width: 100%; box-sizing: border-box; background: var(--fill); color: var(--label); border: 1px solid var(--separator); border-radius: var(--radius-sm); padding: 5px 8px; font: inherit; font-size: 12px; }
+.mat-src-list { max-height: 640px; overflow: auto; display: grid; gap: 8px; align-content: start; padding-right: 2px; }
+.mat-src-group h5 { margin: 2px 0 4px; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mat-src-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.mat-src-group li {
+  position: relative; display: grid; gap: 1px; padding: 5px 26px 5px 7px; border-radius: var(--radius-sm); background: var(--fill);
+  border: 1px solid transparent; cursor: grab; font-size: 12px; min-width: 0;
+}
+.mat-src-group li:hover { background: var(--fill-strong); }
+.mat-src-group li:active { cursor: grabbing; }
+.mat-src-group li.is-linked { border-color: color-mix(in srgb, var(--green) 40%, transparent); }
+.mat-src-group li.is-lit { border-color: var(--tint); background: color-mix(in srgb, var(--tint) 12%, var(--fill)); }
+.mat-src-group li.is-dragging { opacity: 0.55; }
+.mat-src-name { display: flex; gap: 4px; align-items: center; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mat-src-name svg { flex: none; opacity: 0.45; }
+.mat-src-val { opacity: 0.62; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.mat-src-n {
+  position: absolute; right: 6px; top: 6px; min-width: 16px; padding: 0 4px; border-radius: 999px; text-align: center;
+  font-size: 10px; font-weight: 700; color: var(--green); background: color-mix(in srgb, var(--green) 16%, transparent);
+}
+
+/* Dây: mờ khi không liên quan, sáng khi ô/trường đang chọn. */
+.mat-wires { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 4; }
+.mat-wire path { fill: none; }
+.mat-wire-hit { stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: pointer; }
+.mat-wire-line { stroke: color-mix(in srgb, var(--green) 70%, transparent); stroke-width: 1.4; opacity: 0.28; transition: opacity 0.12s ease, stroke-width 0.12s ease; }
+.mat-wire circle { fill: color-mix(in srgb, var(--green) 80%, transparent); opacity: 0.4; }
+.mat-wire.is-off .mat-wire-line { stroke-dasharray: 4 4; }
+.mat-wire.is-lit .mat-wire-line { opacity: 1; stroke-width: 2.4; }
+.mat-wire.is-lit circle { opacity: 1; }
+.mat-wire.is-picked .mat-wire-line { stroke: var(--tint); }
+.mat-wire.is-ghost .mat-wire-line { stroke: var(--tint); stroke-dasharray: 5 4; opacity: 0.9; stroke-width: 2; }
+.mat-wire.is-ghost circle { fill: var(--tint); opacity: 0.9; }
+.mat-wire.is-ghost.is-snap .mat-wire-line { stroke-dasharray: none; stroke-width: 2.6; }
+.mat-work.is-dragging .mat-wire:not(.is-ghost) { opacity: 0.35; }
+.mat-wire-menu {
+  position: absolute; z-index: 5; transform: translate(-50%, -50%); display: inline-flex; gap: 4px; padding: 3px;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--separator); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); font-size: 11.5px;
+}
+.mat-wire-menu button { display: inline-flex; gap: 3px; align-items: center; border: 0; border-radius: 999px; padding: 3px 9px; cursor: pointer; font: inherit; color: var(--label); background: color-mix(in srgb, #e0454b 24%, transparent); }
+.mat-wire-menu button.is-mute { background: var(--fill); }
+.mat-feed-cut {
+  margin-left: auto; display: inline-flex; gap: 3px; align-items: center; border: 0; border-radius: 999px; padding: 1px 8px; cursor: pointer;
+  font: inherit; font-size: 10.5px; color: var(--label); background: var(--fill);
+}
+.mat-feed-cut:hover { background: color-mix(in srgb, #e0454b 24%, transparent); }
+
+.mat-paper {
+  display: grid; gap: 8px; min-width: 0; box-sizing: border-box; padding: 8px;
+  background: var(--surface); border: 1px solid var(--separator); border-radius: var(--radius);
+}
+.mat-table-scroll { overflow: auto; max-height: 640px; border-radius: var(--radius-sm); }
+.mat-table { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; font-size: 12.5px; }
+/* Thiếu chỗ (thu phóng 110%, panel Trích lục mở) thì bảng cuộn ngang, không bóp cột tới mức không đọc được. */
+.mat-table { min-width: 620px; }
+.mat-table thead th {
+  position: sticky; top: 0; z-index: 1; background: var(--surface); text-align: left; font-size: 11px;
+  letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75; padding: 4px 6px;
+}
+.mat-table col.is-row { width: 130px; }
+.mat-table col.is-thin { width: 92px; }
+.mat-table tbody th { text-align: left; vertical-align: top; padding: 6px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.mat-table tbody th small { display: block; font-weight: 400; opacity: 0.55; font-size: 11px; margin-top: 2px; }
+.mat-cell {
+  position: relative; vertical-align: top; padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid transparent;
+  background: var(--fill); cursor: pointer; min-width: 0;
+}
+.mat-cell:hover { background: var(--fill-strong); }
+.mat-cell.is-full { background: color-mix(in srgb, #ffe58a 14%, var(--fill)); }
+.mat-cell.is-empty { background: color-mix(in srgb, #ffd60a 7%, var(--fill)); }
+.mat-cell.is-empty .mat-cell-val { color: #ffd60a; }
+.mat-cell.is-free .mat-cell-val { opacity: 0.45; }
+.mat-cell.is-edited { background: color-mix(in srgb, var(--green) 14%, var(--fill)); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+.mat-cell.is-active { border-color: var(--tint); box-shadow: 0 0 0 1px var(--tint) inset; }
+.mat-cell.is-drop { border-color: var(--green); border-style: dashed; background: color-mix(in srgb, var(--green) 18%, var(--fill)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 40%, transparent); }
+.mat-cell-ref { float: right; font-size: 10.5px; opacity: 0.5; font-variant-numeric: tabular-nums; margin-left: 6px; }
+.mat-cell-val { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; max-height: 7.2em; overflow: hidden; }
+.mat-cell-src { display: block; margin-top: 4px; font-size: 10.5px; color: var(--tint); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mat-cell-src.is-mute { color: inherit; opacity: 0.45; }
+.mat-table td.is-none { background: transparent; }
+.mat-cell-tag {
+  display: inline-flex; align-items: center; gap: 3px; margin-bottom: 3px; padding: 0 6px; border-radius: 999px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.02em; color: var(--green); background: color-mix(in srgb, var(--green) 16%, transparent);
+}
+.mat-cell-tag button { display: inline-grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 1px; }
+.mat-cell-input, .mat-final-input {
+  width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 12.5px; line-height: 1.35;
+  color: var(--label); background: var(--surface); border: 1px solid var(--tint); border-radius: var(--radius-sm); padding: 5px 7px;
+}
+.mat-cell-input:focus-visible, .mat-final-input:focus-visible { outline: 2px solid color-mix(in srgb, var(--tint) 50%, transparent); outline-offset: 1px; }
+
+.mat-inspector {
+  display: grid; gap: 10px; align-content: start; max-height: 760px; overflow: auto; position: sticky; top: 56px;
+  background: var(--surface); border: 1px solid var(--separator); border-radius: var(--radius); padding: 10px; box-sizing: border-box; min-width: 0;
+}
+.mat-inspector h4 { margin: 0; font-size: 13px; line-height: 1.35; }
+.mat-inspector h4 span { font-weight: 500; opacity: 0.75; }
+.mat-inspector h4 code { font-size: 11px; opacity: 0.6; margin-left: 2px; }
+.mat-final { display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-sm); background: color-mix(in srgb, #ffe58a 12%, var(--fill)); font-size: 12.5px; }
+.mat-final.is-edited { background: color-mix(in srgb, var(--green) 12%, var(--fill)); }
+.mat-final header { display: flex; gap: 6px; align-items: center; justify-content: space-between; font-size: 11.5px; opacity: 0.9; }
+.mat-final-input { border-color: var(--separator); min-height: 70px; }
+.mat-final-input:focus { border-color: var(--tint); }
+.mat-final-actions { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 11px; }
+.mat-final-actions small { display: inline-flex; gap: 4px; align-items: center; opacity: 0.65; }
+.mat-final-actions .link-button { display: inline-flex; gap: 4px; align-items: center; }
+.mat-final-auto { margin: 0; font-size: 11px; opacity: 0.75; }
+.mat-final-auto span { white-space: pre-line; }
+
+.mat-feeds-head { display: flex; gap: 6px; align-items: baseline; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; padding-top: 2px; }
+.mat-feeds-head small { text-transform: none; letter-spacing: 0; opacity: 0.85; }
+.mat-feed { display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--separator); }
+.mat-feed > summary { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 12.5px; cursor: pointer; list-style: none; }
+.mat-feed > summary::-webkit-details-marker { display: none; }
+.mat-feed > summary code { font-size: 10.5px; opacity: 0.6; }
+.mat-rule { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--tint) 18%, transparent); color: var(--tint); }
+.mat-raw {
+  white-space: pre-line; overflow-wrap: anywhere; font-size: 12px; line-height: 1.35; padding: 6px 8px;
+  border-radius: var(--radius-sm); background: var(--fill); max-height: 9em; overflow: auto;
+}
+.mat-out { font-size: 12px; }
+.mat-out span { opacity: 0.7; }
+.mat-out b { white-space: pre-line; font-weight: 600; }
+
+/* Sơ đồ dây ngay dưới bảng, mở/thu được. */
+.mat-sodo { border-radius: var(--radius); border: 1px solid var(--separator); background: var(--surface); overflow: hidden; }
+.mat-sodo-head {
+  display: flex; width: 100%; gap: 8px; align-items: center; padding: 9px 12px; border: 0; background: transparent;
+  color: var(--label); cursor: pointer; font: inherit; font-size: 12.5px; text-align: left;
+}
+.mat-sodo-head small { opacity: 0.6; }
+.mat-sodo-head:focus-visible { outline: 2px solid var(--tint); outline-offset: -2px; }
+.mat-sodo .mapping-canvas { border-top: 1px solid var(--separator); border-radius: 0; }
+
+.part-buttons .part-n { font-size: 10px; opacity: 0.55; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.part-buttons .part-n.is-low { color: #ffd60a; opacity: 0.9; }
+
+.learn-suggest {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--radius-sm);
+  font-size: 12px; background: color-mix(in srgb, var(--green) 14%, transparent); border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
+}
+.learn-suggest small { opacity: 0.7; }
+.learn-suggest .is-mute { opacity: 0.6; }
+.learn-teach { display: grid; gap: 4px; font-size: 12px; }
+.learn-teach p { margin: 0; }
+.learn-teach ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.learn-teach li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 3px 6px; border-radius: var(--radius-sm); background: var(--fill); }
+.learn-teach li span { overflow-wrap: anywhere; min-width: 0; }
+.learn-teach li button { white-space: nowrap; }
+.learn-gain { padding: 6px 8px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--tint) 12%, transparent); }
+.learn-toggle { display: flex; gap: 6px; align-items: center; font-size: 12px; padding-top: 6px; border-top: 1px dashed var(--separator); }
+.learn-toggle small { opacity: 0.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mat-cell { transition: none; }
+}
+.mat-src-group.is-more li { background: transparent; border: 1px dashed var(--separator); }
+.mat-src-group.is-more li:hover { background: var(--fill); }
+.mat-src-name code { margin-left: auto; font-size: 10px; opacity: 0.5; font-weight: 400; }
+
+/* Sơ đồ thu nhỏ trong khung chỉnh (1.3.45). */
+.mat-minimap { padding: 6px 8px; }
+.mat-minimap .mm-node.is-chon text { fill: var(--tint); font-weight: 700; opacity: 1; }
+.mat-minimap .mm-node.is-chon circle { fill: var(--tint); }
+.mat-minimap .mm-node.is-lit text { opacity: 1; }
+
+/* 1.3.46: ô hiện đúng như file xuất — ảnh của dòng ảnh, N/A mờ, ô tô cam giữ theo mẫu. */
+.mat-cell-imgs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 2px; }
+.mat-cell-imgs img { height: 40px; max-width: 64px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.12); background: #fff; }
+.mat-cell-imgs b { font-size: 11px; opacity: 0.7; }
+.mat-cell-na { opacity: 0.5; }
+.mat-cell.is-locked { background-image: linear-gradient(135deg, rgba(255, 192, 0, 0.08), transparent 60%); }
+.mat-cell.is-locked .mat-cell-src { color: #ffc000; }
+/* Ô file để trống (không phải N/A): chữ gợi ý vẽ bằng ::before, không lẫn vào nội dung ô. */
+.mat-cell-blank::before { content: 'để trống'; opacity: 0.4; font-style: italic; }
+
+/* 1.4.0: gợi ý từ Spec gốc — chỉ để xem. */
+.mat-advice { position: absolute; top: 4px; right: 34px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; cursor: help; }
+.mat-advice.lv-can { background: #d33a2c; }
+.mat-advice.lv-nen { background: #c98a00; }
+.mat-advice.lv-tk { background: #5b6472; }
+.mat-advice-box { margin: 8px 0 12px; display: grid; gap: 8px; }
+.mat-advice-box > header { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.mat-advice-box > header span { font-size: 11.5px; opacity: 0.65; }
+.mat-advice-box article { border-left: 3px solid #5b6472; background: rgba(255, 255, 255, 0.04); border-radius: 6px; padding: 8px 10px; font-size: 12.5px; }
+.mat-advice-box article.lv-can { border-left-color: #d33a2c; }
+.mat-advice-box article.lv-nen { border-left-color: #c98a00; }
+.mat-advice-box article.is-done { opacity: 0.55; }
+.mat-advice-head { font-weight: 600; }
+.mat-advice-lv { font-size: 11px; font-weight: 800; text-transform: none; }
+.mat-advice-box p { margin: 4px 0; }
+.mat-advice-box dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; margin: 4px 0; }
+.mat-advice-box dt { opacity: 0.6; }
+.mat-advice-box dd { margin: 0; overflow-wrap: anywhere; }
+.mat-advice-act { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.mat-advice-act button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; color: inherit; cursor: pointer; }
+.mat-advice-act button:hover { border-color: var(--tint); }
+
+/* Tri thức nền từ Ti-Vi (1.4.0) — chỉ để tham khảo, không vào ô nào. */
+.mat-advice-src { margin-left: 6px; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid currentColor; opacity: 0.7; }
+.mat-advice-src.src-tivi { color: #3b8f6e; opacity: 1; }
+.mat-advice-quote { font-style: italic; border-left: 2px solid rgba(59, 143, 110, 0.6); padding-left: 6px; }
+.mat-kn { margin: 6px 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(59, 143, 110, 0.35); font-size: 12.5px; display: grid; gap: 4px; }
+.mat-kn.st-off, .mat-kn.st-error { border-color: rgba(128, 128, 128, 0.3); opacity: 0.8; }
+.mat-kn > header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mat-kn > header span { font-size: 11.5px; opacity: 0.7; flex: 1; min-width: 0; }
+.mat-kn > header button { font: inherit; font-size: 11.5px; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(128, 128, 128, 0.35); background: transparent; color: inherit; cursor: pointer; }
+.mat-kn p { margin: 0; }
+.mat-kn dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; margin: 2px 0; }
+.mat-kn dt { opacity: 0.6; }
+.mat-kn dd { margin: 0; overflow-wrap: anywhere; }

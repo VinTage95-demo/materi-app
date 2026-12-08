@@ -1,0 +1,92 @@
+<!doctype html>
+<meta charset="utf-8">
+<script type="module">
+  /*
+   * Bàn mapping nói gì, và file xuất ra có nói đúng như thế không.
+   *
+   * Chạy đúng đường mà bộ xuất chạy: đọc đồ thị đã lưu của dự án, làm mới theo
+   * định nghĩa dòng form hiện tại, rồi lấy giá trị thật của từng mã. In ra cả
+   * hai bên của mỗi dòng form để so thẳng với hồ sơ mẫu.
+   */
+  const params = new URLSearchParams(location.search);
+  const project = params.get('project');
+  const codes = (params.get('codes') || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const done = (payload) => console.log('SMOKE:' + JSON.stringify(payload));
+
+  try {
+    const { readWorkbook, dataRows, imagesByCell } = await import('/src/xlsx.js');
+    const { buildRecords } = await import('/src/tracking.js');
+    const { fromJson, graphValues } = await import('/src/canvas/graph.js');
+    const { refreshGraph } = await import('/src/canvas/store.js');
+    const { readFormLayout, formTableFromLayout, fileKey } = await import('/src/canvas/tree.js');
+    const { formRows } = await import('/src/matForm.js');
+
+    const store = await fetch('/api/store/projects').then((r) => r.json());
+    const list = store.projects || store;
+    const proj = list.find((p) => String(p.id) === String(project)) || list[0];
+    const config = proj.extract;
+
+    const name = proj.sources.tracking[0].storedName || proj.sources.tracking[0].name;
+    const buffer = await fetch(`/api/file?project=${proj.id}&kind=tracking&name=${encodeURIComponent(name)}`)
+      .then((r) => r.arrayBuffer());
+    const workbook = await readWorkbook(buffer, name, { lazyImages: true });
+    const sheet = workbook.sheets.find((s) => s.name === config.sheet) || workbook.sheets[0];
+
+    const records = buildRecords(
+      dataRows(sheet.rows, config.headerRow ?? 0),
+      config.mapping,
+      imagesByCell(sheet.images),
+      { fields: config.customFields || [], mapping: config.customMapping || {} },
+    );
+
+    const formSrc = proj.sources.form?.[0];
+    let freshForm = null;
+    if (formSrc) {
+      const fb = await fetch(`/api/file?project=${proj.id}&kind=form&name=${encodeURIComponent(formSrc.storedName || formSrc.name)}`)
+        .then((r) => r.arrayBuffer());
+      const fbook = await readWorkbook(fb, formSrc.storedName || formSrc.name);
+      freshForm = formTableFromLayout({ id: fileKey('form', formSrc.name), name: formSrc.name }, readFormLayout(fbook), { x: 480, y: 0 });
+    }
+    const parsed = fromJson(config.canvas);
+    const { nodes: gNodes, edges } = refreshGraph(parsed.nodes, parsed.edges, freshForm);
+    const target = gNodes.find((n) => n.data?.kind === 'output');
+    const sheetsById = new Map([[`${gNodes[0].data.fileId}::${sheet.name}`, sheet]]);
+    const wired = graphValues(gNodes, edges, sheetsById, records);
+
+    const wantedRow = (key) => formRows.find((r) => r.key === key);
+    const report = {};
+    codes.forEach((code) => {
+      const record = records.find((r) => (r.code || '').toUpperCase() === code.toUpperCase());
+      if (!record) { report[code] = 'khong tim thay ma'; return; }
+      const fromGraph = wired[record.key] || {};
+      report[code] = formRows.map((row) => {
+        const g = fromGraph[row.key] || {};
+        return {
+          row: row.key,
+          doThi: {
+            mucHopDong: g.contractRef ?? null,
+            yeuCau: g.requirement ?? null,
+            deTrinh: g.answer ?? null,
+            danhGia: g.evaluation ?? null,
+          },
+          dungSan: {
+            yeuCau: (row.contract?.(record, '') || '').trim().slice(0, 60),
+            deTrinh: (row.proposal?.(record, '') || '').trim().slice(0, 60),
+          },
+        };
+      });
+    });
+
+    done({
+      ok: true,
+      duAn: proj.name,
+      soMa: records.length,
+      soODich: (target?.data.fields || []).length,
+      soDuongNoiTruoc: parsed.edges.length,
+      soDuongNoiSau: edges.length,
+      report,
+    });
+  } catch (error) {
+    done({ ok: false, error: error.message || String(error), stack: (error.stack || '').slice(0, 600) });
+  }
+</script>

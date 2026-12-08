@@ -1,0 +1,425 @@
+{
+  "2.0.04": [
+    "Ô đánh giá so đúng giá trị: bỏ phần tiêu đề (Thickness / Độ dày:, Type:, Size:…) trước khi so chữ, và so con số thật — khoảng 5-12mm, cận ≥ / tối thiểu / max, kích thước 1220x2440, có đổi mm/cm/m. Kết quả ghi rõ: Trong khoảng / Ngoài khoảng đề bài / Khác số liệu.",
+    "Dưới ô đánh giá có thêm dòng căn cứ từ tri thức Ti-Vi của nhóm vật liệu (quy cách thông dụng, dải thị trường): viền xanh khi số có sẵn, viền cam khi ngoài dãy — chỉ là căn cứ, không đổi kết luận.",
+    "Đánh giá khi xuất: đệ trình nằm trong khoảng đề bài chỉ được ĐỀ XUẤT Tuân thủ, chờ người dùng xác nhận; dòng đã xác nhận giữ nguyên."
+  ],
+  "2.0.03": [
+    "Ti-Vi chạy ẩn hoàn toàn: không còn cửa sổ terminal đen hiện lên khi Ti-MAT bật Ti-Vi (đóng cửa sổ ấy trước đây làm Ti-Vi tắt và mất kết nối tri thức).",
+    "Nút Ti-Vi tự báo kết nối: chấm xanh kèm số mục tri thức khi đã nối, chấm xám khi Ti-Vi chưa chạy."
+  ],
+  "2.0.02": [
+    "Ti-MAT canh Ti-Vi suốt lúc mở: Ti-Vi tắt giữa chừng thì tự bật lại trong vòng một phút, tri thức tự nối lại — không phải mở lại Ti-MAT."
+  ],
+  "2.0.01": [
+    "Đánh số lại từ 2.0.01 (bản kế sau 1.3.45).",
+    "Bàn mapping nay hiển thị đúng như file xuất.",
+    "Gợi ý đối chiếu từ Spec gốc và tri thức Ti-Vi: chỉ gợi ý (Đã xem / Bỏ qua), Ti-MAT không sửa nội dung.",
+    "Đối chiếu tri thức trên 4 khía cạnh: đề xuất khác nhóm vật liệu, mã khác nhóm, lưu ý kỹ thuật / thi công, khổ ít gặp. Thông tin thương hiệu, nhà cung cấp, mã hàng được gửi đủ sang Ti-Vi (chỉ trong máy).",
+    "Mở Ti-MAT tự bật Ti-Vi. Tri thức mới bên Ti-Note tự sang Ti-Vi (có kiểm tra và sao lưu, tri thức giảm thì dừng chờ người xem), và Ti-MAT tự nối lại — không phải bấm.",
+    "Spec scan: trang ảnh được đọc bằng OCR trong máy (tiếng Việt + Anh). Gợi ý từ chữ OCR không lên mức Cần xem."
+  ],
+  "1.3.17": [
+    "Trích lọc: sửa cứng lỗi layout chồng lớp. Header Chặng 2 và cụm nút xuất/trích lục nay có lớp nền + z-index riêng, workflow card bắt đầu dưới header và không còn animation trồi lên vùng tiêu đề."
+  ],
+  "1.3.16": [
+    "Trích lọc: heading và cụm nút xuất/trích lục nay tự xuống hàng khi cửa sổ hoặc scale hẹp, tránh chồng lên dải workflow và rail bên trái.",
+    "Mapping: thêm quy tắc “Thông số kỹ thuật vật liệu” trong dropdown rule. Quy tắc lấy phần sau dấu ':' của các nhãn technical/specification/composition/material/treatment; nếu không thấy nhãn rõ thì giữ nguyên khối để không mất dữ liệu.",
+    "Đơn mapping: nút tải từng đơn trong danh sách preset xuất được cả khi canvas đang tách Tracking thành nhiều node Chung/Đề bài/Hợp đồng/Đệ trình/Khác. Ti-MAT hợp nhất các group chỉ cho file Excel setup, còn giao diện canvas vẫn tách nhóm như cũ."
+  ],
+  "0.9.3": [
+    "Vùng in: bám theo đúng vùng in mà form mẫu khai, không còn tự đặt con số. Form 20 dòng ra A1:F20, form 45 dòng ra A1:F45; sheet nào dài hơn thì chỉ nới dòng cuối.",
+    "Mapping: ô Thương hiệu không còn ra N/A khi Tracking ghi nhãn Code. Đường nối trước đây không phân biệt được hai lần đọc cùng một cột nên phương án dự phòng bị nuốt mất.",
+    "Mapping: nhãn song ngữ kiểu \"Type / Loại :\" đọc được, nên Loại và Kích thước bên đệ trình không còn trống.",
+    "Mapping: bảng đích có đủ bốn cột Mục hợp đồng / Yêu cầu / Đệ trình / Đánh giá. Cột Đánh giá nhận câu ở cột NOTE của Tracking.",
+    "Mapping: bàn mapping và file xuất ra dùng chung một đồ thị. Trước đây canvas làm mới còn bộ xuất dùng bản chụp cũ, nên hai nơi nói khác nhau mà không có gì báo.",
+    "Cập nhật: thấy bản mới ngay khi tải file cài về thư mục cập nhật, cài được trong app, và có bản lưu store trước mỗi lần cài để quay lại.",
+    "Sửa lỗi: vòng lặp render ở bộ nạp ảnh sửa tay làm React huỷ cây component giữa chừng — một lần đồng bộ PMTK vừa lưu xong 38 ảnh bị cắt ngay trước lúc ghi kết quả.",
+    "Sửa lỗi: dòng tiêu đề của sheet nguồn không còn đọc xuyên qua được khi cuộn."
+  ],
+  "0.9.4": [
+    "Vùng in: bám theo đúng vùng in mà form mẫu khai, không còn tự đặt con số. Form 20 dòng ra A1:F20, form 45 dòng ra A1:F45; sheet nào dài hơn thì chỉ nới dòng cuối.",
+    "Mapping: ô Thương hiệu không còn ra N/A khi Tracking ghi nhãn Code. Đường nối trước đây không phân biệt được hai lần đọc cùng một cột nên phương án dự phòng bị nuốt mất.",
+    "Mapping: nhãn song ngữ kiểu \"Type / Loại :\" đọc được, nên Loại và Kích thước bên đệ trình không còn trống.",
+    "Mapping: bảng đích có đủ bốn cột Mục hợp đồng / Yêu cầu / Đệ trình / Đánh giá. Cột Đánh giá nhận câu ở cột NOTE của Tracking.",
+    "Mapping: bàn mapping và file xuất ra dùng chung một đồ thị. Trước đây canvas làm mới còn bộ xuất dùng bản chụp cũ, nên hai nơi nói khác nhau mà không có gì báo.",
+    "Cập nhật: thấy bản mới ngay khi tải file cài về thư mục cập nhật, cài được trong app, và có bản lưu store trước mỗi lần cài để quay lại.",
+    "Sửa lỗi: vòng lặp render ở bộ nạp ảnh sửa tay làm React huỷ cây component giữa chừng — một lần đồng bộ PMTK vừa lưu xong 38 ảnh bị cắt ngay trước lúc ghi kết quả.",
+    "Sửa lỗi: dòng tiêu đề của sheet nguồn không còn đọc xuyên qua được khi cuộn.",
+    "Sửa lỗi: manifest đi kèm bản cài không còn nói sai phiên bản. Nó từng được viết tay cho 0.9.0 rồi nằm im, nên menu Kiểm tra cập nhật của các bản sau trả lời \"đang ở phiên bản mới nhất\" trong khi thật ra đang so với một con số bỏ quên. Nay sinh ra từ package.json mỗi lần đóng gói."
+  ],
+  "0.9.5": [
+    "Bàn mapping: đường nối đi thẳng từ điểm nối của dòng nguồn tới điểm nối của ô đích. Kiểu cũ bẻ góc vuông và gom mọi đường vào chung một trục dọc, nên bốn mươi đường trông như một bó dây và không nói được dòng nào chạy tới ô nào.",
+    "Bàn mapping: bấm một dòng thì dòng ấy sáng cam, những dòng nó thật sự nối tới viền xanh, còn lại lùi hẳn. Chạy cả hai chiều — bấm ô đích thì thấy cột nguồn nào đang cấp cho nó.",
+    "Bàn mapping: cửa sổ chi tiết chuyển sang bấm đúp. Trước đây một cú bấm vừa chọn vừa mở cửa sổ, mà cửa sổ ấy che mất chính phần vừa được tô sáng.",
+    "Bàn mapping: dọn những đường tự nhận không còn ứng với định nghĩa nào. Đồ thị cũ giữ lại đường mang id từ trước, nên một ô đích hiện ba nét trong khi chỉ có hai nguồn — bảng nói dối về số mối nối, và người đi sửa mối nối đọc đúng cái bảng ấy."
+  ],
+  "0.9.6": [
+    "Bàn mapping: dọn dứt điểm những đường nối còn sót từ bản định nghĩa đời trước. Đo trên dự án đang chạy: bốn đường, trong đó Thương hiệu nhận cả khối tên nhà sản xuất kèm số điện thoại, và hai đường nối chéo vùng (nguồn đề bài sang cột đệ trình) — thứ mã hiện tại không thể sinh ra.",
+    "Bàn mapping: đường do người dùng tự kéo nay được đánh dấu riêng nên không bao giờ bị dọn nhầm cùng những đường cũ.",
+    "Hồ sơ xuất ra: ô Thương hiệu không còn nhận nhầm cột Nhà sản xuất — đây là gốc của lỗi \"HOA GIANG / Mr. Toại / số điện thoại\" nằm trong ô Thương hiệu."
+  ],
+  "0.9.7": [
+    "Đơn mapping: logic đã dựng nay giữ lại và dùng lại được. Đổi file Tracking khác hay nạp form mẫu khác đều không mất mối nối nào — logic ghi theo vai trò (cột nào nuôi dòng nào của form), không theo toạ độ ô.",
+    "Đơn mapping: Lưu thành đơn để dùng cho dự án sau, Áp đơn để mang sang dự án đang mở. Kho đơn nằm ngoài dữ liệu dự án nên xoá dự án không làm mất nó.",
+    "Đơn mapping: nút Khôi phục dựng lại bàn mapping đúng theo logic đã lưu, dùng khi thao tác lỡ tay làm hỏng mối nối. Nút Về mặc định quay lại đúng mặc định của Ti-MAT.",
+    "Đơn mapping: cắt một mối nối nay được nhớ. Trước đây đường Ti-MAT tự nhận luôn mọc lại sau khi tải lại trang — cắt xong thấy nó quay về là mất lòng tin vào cả cái bàn.",
+    "Chỉ lưu phần đã đổi so với mặc định, không lưu trọn bộ mối nối. Nhờ vậy mọi cải tiến sau này của Ti-MAT vẫn tới được dự án cũ, thay vì bị đóng băng ở bản chụp cũ.",
+    "Sửa lỗi: mất nhiều mối nối cùng lúc từng bị ghi lại thành \"cố ý cắt hết\", nên Khôi phục trung thành dựng lại con số không. Nay một bước làm mất hơn 5 mối nối bị coi là sự cố — không ghi, giữ bộ luật lành lặn, và báo ra.",
+    "Sửa lỗi: thao tác trên bàn mapping có lúc không được ghi xuống do bộ đếm lưu bị đặt lại liên tục theo từng lần vẽ lại giao diện.",
+    "Sửa lỗi: bàn mapping bị bóp còn 45px khi cửa sổ hẹp nên không vẽ được đường nối nào — thu gọn nay tính theo bề ngang khung chứa, không theo bề ngang cửa sổ."
+  ],
+  "1.0.0": [
+    "Tracking đọc thêm CSV / TSV (UTF-8, UTF-16, ANSI tiếng Việt). Bảng mã và dấu phân cách nào là Ti-MAT đoán thì màn hình ghi rõ; file không đọc được thì báo nguyên nhân, không trả về bảng rỗng.",
+    "Nạp bản Tracking mới cho dự án đã có cấu hình không còn xoá mapping, đơn mapping và ô sửa tay: Ti-MAT so tiêu đề cũ với mới, bày bảng xem trước (mã đổi / mới / không còn, cột mới / mất, ô sửa tay mà file mới cũng đổi), bấm Áp mới cập nhật. Cần bỏ cấu hình cũ thì chọn \"Nạp như Tracking khác\".",
+    "Sheet không tô màu và CSV: nhận được khối Khác (Leadtime, CO&CQ, Remarks, Note/Đánh giá) theo tên cột, nên cột Đánh giá của hồ sơ xuất không còn ra toàn N/A.",
+    "Đổi sang định dạng không mang ảnh (CSV, .xls) thì được báo trước số ảnh sẽ mất, trước khi áp."
+  ],
+  "1.1.0": [
+    "Form master kiểu RFA: ô tô vàng là ô nhận giá trị. Mỗi mã một sheet; định dạng, logo trong ô, khổ in lấy nguyên form master. Ô người đệ trình tự điền (số hồ sơ, ngày đệ trình, Theo HĐ & BOQ khi Tracking chưa ghi) để nguyên.",
+    "Mapping theo nghĩa của nhãn ô (Loại/Code, Nhà cung cấp, Chủng loại, Kích thước, Vị trí sử dụng…), không theo địa chỉ ô: nạp Tracking mới hay form master bản mới không phải nối lại. Lưu thành đơn để áp sang dự án khác.",
+    "Bàn mapping form RFA liệt kê đủ trường của mọi file: từng cột Tracking nguyên ô, trường tách từ Details / Supplier, trường của spec gốc; kéo thả hoặc bấm để đổ vào ô vàng, xem thử giá trị theo từng mã.",
+    "Tracking: vùng đọc theo băng-rôn (ORIGINAL SPECIFICATION / TTT SUBMIT) trước màu; cột mã nhận theo nội dung — cột “Code” toàn số thứ tự không còn bị lấy làm mã; ô gom nhiều mã tách thành từng mã; cặp cột nhãn–giá trị và ô Supplier được tách thành trường.",
+    "Ô do dự được điền nhưng chữ đỏ đậm trên nền form master: tách theo mẫu, lệch spec gốc, spec ghi trùng mã, ô mã không chuẩn. Ti-MAT không tự chọn.",
+    "Spec gốc: đếm cột để chỉ nhận mã trong cột Code/Mã (hết lỗi cắt ô số thứ tự), ảnh đặt tên theo mã, báo mã ghi trùng. Với form RFA ảnh không xuất — chỉ dùng đối chiếu chữ với Tracking.",
+    "Dự án đã lưu cấu hình lấy nhầm cột mã: hiện thông báo và nút “Nhận lại theo tiêu đề”, không sửa ngầm. Ô Form chỉ nhận Excel; form bảng MAT xuất như cũ."
+  ],
+  "1.1.1": [
+    "Bàn nối form ô vàng: dây nối từ trường nguồn sang từng ô vàng, màu theo trạng thái của ô (khớp / cảnh báo / thiếu). Kéo thả để nối thêm (giữ Alt khi thả để thay hết), bấm một dây để xem đường dẫn hoặc gỡ.",
+    "Mỗi ô vàng ghi rõ đường dẫn: lấy từ cột nào của Tracking, qua bước tách nào (vd. B16 ← cột I › Colour + cột I › Mã sản phẩm). Những trường đang nối đứng đầu danh sách nguồn.",
+    "Sửa bố cục bàn mapping form ô vàng: cột giá trị không còn đè lên khung chi tiết, và bỏ cột trống 340px bên phải vốn dành cho bảng Trích lục.",
+    "Syncs ở tab Tracking nhận luôn bản Tracking mới (REV của chính file đang dùng): xem trước thay đổi, giữ ô sửa tay, bấm Áp là xong — không phải nạp lại ở Input. File PMTK vẫn chỉ đổ phần đệ trình; file không nhận ra thì báo rõ và cho chọn “Xem như bản Tracking mới”.",
+    "Sửa lỗi: so bản Tracking mới khi có mã trùng (9 dòng “Air Grilles”, 2 dòng CL-LA-02) không còn báo đổi chữ / đổi ảnh sai."
+  ],
+  "1.1.2": [
+    "Ô Tracking gom nhiều mã (vd. 7 mã sơn CR-PT-01 … R-PT-01) không còn bị tách: mặc định một sheet cho cả ô, ô Mã vật liệu ghi đủ các mã cách nhau “ / ”, tên sheet dạng “CR-PT-01 +6”. Muốn mỗi mã một sheet thì bật “Tách ô nhiều mã thành nhiều sheet” trên bàn nối.",
+    "Syncs / nạp bản Tracking mới so toàn bộ cột của dòng, không chỉ các cột đã gán trường: thay đổi ở SAMPLE STATUS, XÁC NHẬN CỦA CÁC BÊN, VE, MẪU TRÌNH ĐỢT, SỐ LƯỢNG MẪU… đều hiện trong bảng xem trước, ghi rõ cột và tiêu đề.",
+    "Lưới Tracking hiện đủ nội dung ô như Excel — trước đây cắt ở dòng thứ 5 (ô 7 mã chỉ thấy tới “SC-PT-01…”).",
+    "Spec gốc đối chiếu theo mọi mã trong ô: ô 7 mã khớp được hàng spec của bất kỳ mã nào trong đó."
+  ],
+  "1.1.3": [
+    "Trạng thái xuất: tab Form có mục “Chỉ xuất mã có trạng thái đã chọn” — tích một hoặc nhiều trạng thái (APPROVED, trống, …) kèm số mã; chỉ những mã khớp mới được xuất. Cột trạng thái Ti-MAT nhận theo tiêu đề (SAMPLE STATUS / TÌNH TRẠNG MẪU), đổi được sang cột khác.",
+    "Nút xuất, thông báo, Double check và bảng sheet trong tab Form đếm cùng một tập; mã bị lọc hiện mờ kèm lý do.",
+    "Bàn nối: phóng to / thu nhỏ (−, +, 100%, Vừa khung, Ctrl + lăn chuột) và sơ đồ thu nhỏ — thấy toàn bộ trường nguồn ↔ ô vàng trong một khung, bấm vào để nhảy tới."
+  ],
+  "1.1.4": [
+    "Sửa lỗi xuất: form master RFA lưu lại không còn nền vàng thì Ti-MAT tưởng là form bảng MAT và báo “Không tìm thấy các cột REQUIREMENTS / CONTRACTOR PROPOSAL”. Giờ ô nhận giá trị được tìm theo nhãn: bố cục ô vàng đã lưu của dự án (tìm lại theo nhãn), không có thì suy từ nhãn kết thúc “:”. Bàn nối và thông báo xuất nói rõ ô đang lấy theo cách nào.",
+    "Mỗi lần đọc được form có ô vàng, Ti-MAT lưu bố cục theo nhãn vào dự án — bản form master sau bỏ màu, dời dòng vẫn tìm lại đúng ô. File xuất theo đúng định dạng form master lưu sau cùng (không thêm, không bỏ màu)."
+  ],
+  "1.1.5": [
+    "Sửa lỗi: dự án mới nạp form có ô vàng trước khi Tracking đọc xong có thể không bao giờ được dựng vùng / mapping (Tracking ra 0 vật liệu). Bố cục ô vàng giờ lưu ở cấp dự án — nạp “Tracking khác” cũng không làm mất.",
+    "Sửa lỗi: bấm Xuất ngay khi vừa mở tab (form master chưa đọc xong) không còn đi nhầm sang bộ xuất MAT.",
+    "Sửa lỗi: nạp bản Tracking mới có chèn / xoá cột thì cột trạng thái xuất và công thức lấy nguyên ô (vd. {col.M}) được tra lại theo tiêu đề, không còn trỏ nhầm cột.",
+    "Cảnh báo đối chiếu spec của ô nhiều mã ghi gọn “CR-PT-01 +6”."
+  ],
+  "1.2.0": [
+    "Đánh giá theo từng dòng MAT: mỗi dòng đầu mục (Thương hiệu, Nhà cung cấp, Kích thước…) có câu đánh giá riêng thay cho một câu lặp cả sheet. Hai bên trùng khớp → tự ghi “Tuân thủ spec gốc… ĐẠT / APPROVED”; hai bên trống → N/A.",
+    "Nhận ra thay đổi nhà cung cấp: so tên công ty hai bên (bỏ người liên hệ, số điện thoại, “OR EQUIVALENT”, sai khác chính tả nhỏ; bỏ qua ô chung chung như “Nhà cung cấp trong nước”, “By Contractor”) → đề xuất câu “Thay đổi nhà cung cấp so với Spec…”.",
+    "Xác nhận theo lô ở tab Form: sai lệch gom theo loại × dòng MAT, một nút xác nhận cả nhóm, sửa câu cho cả nhóm hoặc quyết riêng từng mã — không hỏi từng mã. Tracking đổi thì xác nhận cũ hết hiệu lực và dòng hiện lại. Dòng chưa xác nhận vẫn xuất nhưng chữ đỏ đậm.",
+    "Mẫu câu đánh giá sửa được và thêm được, dùng chung mọi dự án. Chế độ “Một câu cho cả sheet” cũ vẫn chọn được.",
+    "Sửa lỗi (từ 1.1.4–1.1.5): dự án mới có thể không được dựng cấu hình; bấm Xuất khi form chưa đọc xong đi nhầm bộ xuất MAT; nạp REV chèn cột làm lệch cột trạng thái và công thức {col.X}; form RFA điền sẵn giá trị mẫu (C6, B7) bị bỏ sót ô."
+  ],
+  "1.2.1": [
+    "Sửa lỗi xuất / mất mapping do nạp nhầm file vào ô Form: ô Form giờ đọc thử file trước khi nhận — file không có bảng REQUIREMENTS / CONTRACTOR PROPOSAL và không có ô nhận giá trị (vd. file Tracking .xlsm) bị từ chối, form đang dùng giữ nguyên, thông báo nói rõ file trông như gì.",
+    "Form trước được nhớ lại: nếu ô Form đang giữ file không phải form mẫu, màn Trích lọc hiện thanh báo với nút “Dùng lại form trước” — một bấm là xuất và bàn mapping chạy lại.",
+    "Cây vật liệu (tab Form) và lưới Tracking có thanh kéo đổi chiều cao ở mép dưới (chuột hoặc phím ↑↓, bấm đúp để về mặc định); chiều cao được nhớ."
+  ],
+  "1.2.2": [
+    "Sửa lỗi: xoá dây trên bàn mapping giờ có tác dụng với file xuất. Ô đã cắt hết dây xuất N/A (trước đây quay về logic dựng sẵn và vẫn điền, vd. E17–F17).",
+    "Sửa lỗi: bàn mapping không lưu được đồ thị — hai lần ghi liền nhau (đồ thị rồi đơn mapping) đè lên nhau. Giờ cả hai cùng được lưu, và khi chưa có đồ thị lưu thì bộ xuất vẫn áp đơn mapping.",
+    "Bàn mapping hiện đủ dây mặc định cho Leadtime, CO&CQ, Remarks vào cột Đệ trình — trước đây file xuất vẫn điền các dòng này mà trên bàn không có dây nào để cắt."
+  ],
+  "1.2.3": [
+    "Sửa lỗi: cắt nhiều dây cùng lúc (vd. cả 10 dây của Note / Đánh giá) trước đây bị coi là sự cố và không được ghi — màn hình mất dây mà file xuất vẫn như cũ. Giờ bàn mapping hiện thanh “vừa bỏ N mối nối — chưa ghi lại” với hai nút Ghi lại thay đổi / Hoàn tác.",
+    "Nút trên trường của bảng Tracking đổi thành “Cắt mọi dây của trường này”: chỉ cắt dây, giữ trường để nối lại — trước đây xoá hẳn trường làm đơn mapping không ghi nhận dây nào bị cắt.",
+    "“Giá trị thật” của một trường đọc cả vùng, hiện số ô có dữ liệu và từng giá trị kèm địa chỉ ô + mã vật liệu cùng dòng (vd. Q25 · SA-LM03 — …) để đối chiếu toạ độ với Excel; trước đây chỉ xem 8 ô đầu nên hay báo “đều trống”."
+  ],
+  "1.2.4": [
+    "Sửa lỗi: mã đã đồng bộ PMTK bỏ qua mọi dây phía Đệ trình trên bàn mapping, nên chỉnh quy tắc không đổi gì trong file xuất (vd. SA-LM02 dòng Thông số kỹ thuật ra câu PMTK “Type/ Loại: Laminate…” thay vì “6 lớp…” của Tracking). Giờ mỗi ô đọc bản PMTK qua đúng quy tắc của dây; PMTK không có thông tin cho ô ấy thì đọc bù từ Tracking.",
+    "Không đọc bù khi PMTK đổi nhà cung cấp (vd. SA-LM03 An Cường → Formica) — để không ghép thông tin sản phẩm cũ vào hồ sơ mới. Ô Thương hiệu đệ trình vẫn lấy “Mã của NCC” trong PMTK.",
+    "Quy tắc mới trên dây: “Dòng đầu, bỏ chữ” — vd. “LAMINATE LK 1189T” bỏ “laminate” còn “LK 1189T”. Ghi chú trên dây chỉ để người đọc, không điều khiển giá trị."
+  ],
+  "1.2.5": [
+    "Bàn mapping: cắt hơn 5 dây cùng lúc được ghi ngay vào canvas + đơn mapping (không còn trạng thái chờ khiến file xuất dùng mapping cũ); bỏ cảnh báo \"một nguồn đổ nhiều đích\" như lỗi. (Codex)"
+  ],
+  "1.2.6": [
+    "Sửa lỗi đồng bộ Tracking cùng tên: upload lại file đã lưu không còn dùng workbook cũ trong RAM hoặc cache trình duyệt; sau khi Áp đồng bộ, lưới Tracking và bàn mapping đọc lại bản mới ngay.",
+    "Spec gốc không còn là nguồn bắt buộc. Có file Spec upload thì ưu tiên; nếu không, tab Spec sẽ crop từ chính file Tracking đã nạp và ghi rõ đang dùng Tracking fallback.",
+    "Thêm thẻ “Diễn biến” ở đầu app và trong Input: nạp nguồn, đồng bộ Tracking, học mapping đều để lại trạng thái gần nhất để người dùng thấy việc gì vừa xảy ra.",
+    "Bàn mapping không giới hạn số liên kết nhiều-đích; những cột như Details / Manufacturer được phép nuôi nhiều dòng form mà không bị xem là lỗi.",
+    "Rule “Lấy theo nhãn” và “Lọc dòng” chỉ trả phần sau dấu hai chấm khi có nhãn, nhận từ khóa Anh-Việt / có dấu-không dấu / hoa-thường; ghi chú trên dây được dùng như từ khóa phụ cho rule lấy nhãn.",
+    "Lưới Tracking hiển thị ô dài và ô đã đồng bộ bằng vùng chữ cuộn trực tiếp, giảm trường hợp phải bấm đúp mới đọc được giá trị."
+  ],
+  "1.2.7": [
+    "Cảnh báo sai lệch theo cú pháp mới: “Thay đổi [tiêu đề tiếng Việt của dòng] so với Spec.” + dòng tiếng Anh “[phần sau dấu /] change from the Specification.” — tiêu đề lấy từ chính ô ITEM của form. Kết luận “ĐẠT / APPROVED” luôn in đậm và sửa được ở mẫu câu “Kết luận”.",
+    "Dòng có sai lệch khi xuất: ô đề bài + đệ trình nền vàng, tiêu đề dòng và câu đánh giá chữ đỏ (như MAT mẫu). So khớp không phân biệt hoa/thường, có dấu/không dấu, Anh/Việt, bỏ qua nhãn đầu dòng (“Kích thước/chủng loại: 1220x…” = “Kích thước: 1220x…”), song ngữ “Bronze/ Đồng” = “Bronze”; ô ghi “N/A” coi là trống.",
+    "Không có Spec riêng: khung “Phương án theo hợp đồng” lấy đúng dòng của mã trong sheet Tracking đang trích, từ cột ITEMS đến IMAGE REFERENCE (theo mapping tiêu đề), kể cả lúc xuất khi chưa mở tab Spec. Cắt 64 mã: 66 giây → 3,6 giây.",
+    "Lưới Tracking: ô gõ phủ kín đúng khung ô đang sửa; ô đã đồng bộ PMTK mở ra đúng chữ đang hiển thị, sửa xong thì bản sửa thay giá trị PMTK của riêng ô đó — lưới, Form và file xuất cùng một chữ.",
+    "Bàn mapping: dây tô theo màu nhóm nguồn (cam chung, đỏ đề bài, xanh lá đệ trình, tím review); trạng thái vẫn ở chấm xanh/xám/vàng/cam/đỏ của từng trường.",
+    "Bỏ thông báo “Học mapping” (1.2.6): app không có machine learning — thứ dùng lại được là đơn mapping; thẻ Diễn biến nay ghi “Đã ghi đơn mapping”."
+  ],
+  "1.2.8": [
+    "Sửa lỗi: nạp lại Tracking sau lần đồng bộ PMTK mà lưới vẫn hiện chữ PMTK cũ (vd. cột H SA-LM02 ra “Type/ Loại: Laminate…” thay vì “LK 1189T…” của file vừa upload). Giờ Tracking nạp sau thì chữ Chi tiết / Nhà cung cấp của Tracking thắng — ở lưới, tab Form và file xuất. Ảnh mẫu, Mã NCC và trạng thái duyệt từ PMTK vẫn giữ. Đồng bộ PMTK lại lần nữa thì PMTK (mới hơn) thắng."
+  ],
+  "1.2.9": [
+    "Sửa lỗi: dòng hai bên khác giá trị mà vẫn xuất “Tuân thủ spec gốc” (vd. SA-LM02a Thương hiệu LK 1189T ↔ MS 996FR, Loại LAMINATE ↔ Melamine). Nguyên nhân: xác nhận theo lô ở bản trước mặc định chọn “Tuân thủ” cho dòng lệch. Giờ xác nhận Tuân thủ trên dòng lệch bị bỏ qua — dòng ra cảnh báo “Thay đổi … so với Spec.”, nền vàng, chữ đỏ; bảng xác nhận không còn cho chọn Tuân thủ ở nhóm lệch.",
+    "Ảnh spec gốc (khung “Phương án theo hợp đồng”, ô A20) đặt trong ô — Place in Cell — như ảnh dòng Hình ảnh tham khảo, không còn là ảnh nổi."
+  ],
+  "1.3.0": [
+    "Cảnh báo sai lệch khi xuất chỉ tô chữ đỏ (ô đề bài, ô đệ trình, tiêu đề dòng, câu đánh giá) — bỏ tô nền vàng.",
+    "Đơn mapping có nút “Đặt mặc định” theo loại form (nhận theo các dòng đầu mục của form, không theo tên file). Dự án mới nạp form cùng loại mà chưa chỉnh mapping sẽ tự áp đơn mặc định; mỗi đơn ghi số lần đã áp cho từng loại form và được gợi ý khi loại form ấy chưa có mặc định. Logic mặc định của Ti-MAT giữ nguyên — đơn chỉ là phần chênh lệch.",
+    "Lưới Tracking tự cuộn khi kéo chọn vùng tới mép lưới, vùng chọn nới theo ô dưới con trỏ.",
+    "Chốt mốc: commit + tag v1.3.0 cho toàn bộ 1.1.5 → 1.3.0, kèm bảng cập nhật docs/CHANGELOG-1.x.md."
+  ],
+  "1.3.1": [
+    "Tự lưu: ô đang gõ trên lưới Tracking tự lưu sau 0,6 giây ngừng gõ (Esc trả lại giá trị lúc mở); nút Xuất Form MAT và Double check chờ bản sửa cuối cùng rồi mới xuất — trước đây gõ xong bấm thẳng Xuất thì lần xuất ấy vẫn dùng dữ liệu cũ. Bàn mapping lưu nốt thao tác cuối khi đổi tab; dự án ghi xuống đĩa sau 0,2 giây.",
+    "Đánh giá theo nội dung: khác chữ nhưng cùng nội dung thì Tuân thủ (vd. “Type: Strip tile mosaic” ↔ “gạch mosaic”, “LAMINATE LK 1189T” ↔ “LK 1189T”, “Đá marble” ↔ “Marble stone”) — có từ điển vật liệu Việt–Anh, mã và số phải khớp tuyệt đối. Lý do hiện ở bảng xác nhận.",
+    "Xác nhận cũ chỉ “đồng ý với đề xuất của máy” (không có câu tự viết) nay theo kết quả so sánh mới: dòng đề bài có mà đệ trình trống không còn ghi Tuân thủ; dòng nay nhận ra cùng nội dung không còn giữ “Thay đổi …”. Câu tự viết được giữ nguyên."
+  ],
+  "1.3.2": [
+    "Sửa lỗi: bấm “Xác nhận N mã” (vd. Tuân thủ cho nhóm “Đề bài có, chưa đệ trình”) báo đã xác nhận mà nhóm vẫn nằm lại “chờ”. Xác nhận bấm từ bản này được giữ; nút trên thanh xác nhận không còn đè chữ nhau.",
+    "Sửa lỗi SA-LM04 dòng Thông số kỹ thuật: hai bên dùng nhãn khác nhau (đề bài “Thành phần cấu tạo”, đệ trình “thong so ky thuat, thanh phan cau tao”) — ô chỉ có “Thông số kỹ thuật:” nên đề bài ra cả khối DETAILS và bị báo lệch. Nay nhãn một bên không có trong ô thì thử nhãn bên kia cùng dòng; dòng mà chỉ một bên có quy tắc trích thì bên kia dùng cùng quy tắc.",
+    "Bàn mapping: đo lại vị trí điểm nối mỗi khi danh sách trường đổi (thứ tự, dòng mẫu, tên nhóm) — dây luôn cắm đúng điểm đầu/điểm cuối.",
+    "Lưới Tracking: đi bằng phím mũi tên thì lưới tự cuộn theo ô đang chọn; thêm phóng to/thu nhỏ 50%–200% (nút −/+ hoặc Ctrl + lăn chuột).",
+    "Nút Xuất Form MAT / Double check chốt mọi thao tác còn chờ lưu trước khi xuất — cả ô đang gõ lẫn thao tác vừa làm trên bàn mapping."
+  ],
+  "1.3.3": [
+    "Sửa lỗi dây mapping lệch điểm nối khi cỡ hiển thị (Giao diện) khác 100%: cả app co giãn bằng transform nên bàn mapping đo sai vị trí, càng xuống dưới bảng càng lệch. Bàn mapping nay bù đúng tỉ lệ, luôn chạy 1:1.",
+    "Đơn mapping: đổi tên đơn (nút bút); Xuất Excel / Nhập Excel — mỗi dòng một mối nối “trường Tracking → ô form”, tô màu theo nhóm nguồn (cam chung, đỏ đề bài, xanh lá đệ trình, tím khác) và cột form; sửa cột Dùng / Quy tắc / Tham số trong Excel rồi nhập lại. Nhập chỉ lưu phần khác so với mặc định, dòng sai được báo rõ và bỏ qua. Sheet “Danh mục” liệt kê mã nguồn, dòng form, cột form và quy tắc hợp lệ."
+  ],
+  "1.3.4": [
+    "Sửa lỗi Excel báo “We found a problem with some content” khi xuất hồ sơ đầy đủ (79 sheet, 195 ảnh trong ô): ô mang ảnh-trong-ô nay ghi đúng như Excel tự ghi (ô lỗi #VALUE! + chỉ mục ảnh) thay vì ô chữ kèm chú thích; lưới Tracking và bản đối chiếu vẫn hiện “Ảnh trong ô — mở bằng Excel để xem”.",
+    "File xuất không còn liên kết treo tới sheet mẫu và calcChain đã gỡ — nguyên nhân Excel “Repaired Part: /xl/workbook.xml”.",
+    "Trước khi giao file, Ti-MAT tự soi lại cấu trúc (liên kết, khai báo phần, ô ảnh, thứ tự ô, trùng tên sheet/bảng) và nói kết quả ngay trong thông báo xuất, thay vì để Excel báo hỏng.",
+    "Ảnh giống hệt nhau chỉ lưu một lần trong file xuất."
+  ],
+  "1.3.5": [
+    "Sửa dứt điểm lỗi Excel báo hỏng file khi xuất đủ mã: ảnh spec của ô gom hai mã (“SA-LM01a” + “SA-LM01.1”) mang luôn ký tự xuống dòng vào tên ảnh trong file .xlsx, mà tên phần trong file Excel không được chứa xuống dòng — Excel từ chối cả file. Hai mã đó chỉ có khi xuất đủ mã, nên hồ sơ ít mã vẫn mở được. Nay tên ảnh được làm sạch, và bước tự kiểm bắt luôn lỗi tên phần.",
+    "Thêm công cụ kiểm bằng chính Excel (tools/excel-open-test.ps1): mở ngầm, chỉ đọc, báo Excel có phải sửa file không — dùng trước mỗi lần phát hành."
+  ],
+  "1.3.6": [
+    "Quy tắc “Lấy theo nhãn” hiểu nhiều từ đồng nghĩa Anh–Việt hơn, theo đúng tính chất từng dòng MAT: Thương hiệu (nhãn hiệu, hãng, tên sản phẩm, trademark…), Mã (product code, item code, sku…), Loại (type, chủng loại, kiểu, category…), Nhà sản xuất (NSX, nhà máy, factory, maker…), Nhà cung cấp (NCC, vendor, distributor…), Xuất xứ (nước sản xuất, quốc gia, made in…), Kích thước (khổ, độ dày, thickness, width, chip size…), Thông số kỹ thuật (đặc tính, thành phần, chất liệu, material, composition…).",
+    "Nhãn được khớp theo từ trọn vẹn thay vì chuỗi con, nên hết bắt nhầm: đo trên hồ sơ thật REV13, 26 ô Nơi xuất xứ từng lấy nhầm màu sắc hoặc mã (“Clear”, “Tea”, “RAL 8019 SHR”, “SKY69”) nay để trống, trong khi 22 xuất xứ thật (VIỆT NAM, Thái Lan, INDONESIA, TRUNG QUỐC…) giữ nguyên.",
+    "Đơn mapping của dự án đang dùng được chốt lại thành tài liệu docs/DON-MAPPING-8412.md (dây nối thêm, quy tắc đã sửa, dây đã cắt, bảng nhãn đồng nghĩa)."
+  ],
+  "1.3.7": [
+    "Tracking nhận thêm nhóm Hợp đồng màu vàng, đứng độc lập giữa Đề bài màu đỏ và Đệ trình màu xanh. File MASTER TRACKING MAT hiện được đọc đúng: A:D Chung, E:G Đề bài, H:J Hợp đồng, K:M Đệ trình, N:Q Khác.",
+    "Bàn Mapping có chip ẩn/hiện từng group màu (Chung, Đề bài, Hợp đồng, Đệ trình, Khác); dây Hợp đồng dùng màu vàng để phân biệt luồng dữ liệu.",
+    "Tab Form có lựa chọn nhanh cặp so sánh: Đề bài ↔ Đệ trình, Hợp đồng ↔ Đệ trình, Đề bài ↔ Hợp đồng, và Cả 3. Mặc định cũ Đề bài ↔ Đệ trình giữ nguyên để không ảnh hưởng hồ sơ đang chạy tốt.",
+    "Thêm kiểm thử riêng cho MASTER TRACKING MAT để chống hồi quy vùng Hợp đồng khi có cột vàng hoặc khi thêm cột ngẫu hứng."
+  ],
+  "1.3.8": [
+    "Sửa hiển thị nhóm màu của Tracking cho dự án đã lưu từ trước 1.3.7: nếu file thật có vùng Hợp đồng màu vàng nhưng cấu hình cũ chưa có ranh Hợp đồng, Ti-MAT tự vá hiển thị theo màu header thay vì nhập H:J vào Đề bài.",
+    "Bàn Mapping tách Tracking thành các node group riêng trên canvas: Chung, Đề bài, Hợp đồng, Đệ trình và Khác. Các dây cũ được chuyển sang node group tương ứng, nên logic mapping đã nối trước đó vẫn giữ nguyên.",
+    "Kiểm thử MASTER TRACKING MAT nay kiểm luôn việc canvas có đủ 5 node group màu, không chỉ kiểm ranh cột."
+  ],
+  "1.3.9": [
+    "Sửa dứt điểm case dự án cũ vẫn không nhận Hợp đồng: nếu cấu hình cũ đang để Đề bài kéo qua vùng vàng, Ti-MAT dùng màu header thật để tách lại H:J là Hợp đồng và K:M là Đệ trình, đồng thời học lại mapping Hợp đồng.",
+    "Mapping canvas tự flip cổng nối khi kéo node nguồn sang bên phải Form: dây sẽ ra/vào từ mép phù hợp thay vì vòng ngược khó đọc.",
+    "Panel Chi tiết trên bàn Mapping kéo resize được; chiều rộng được nhớ cho lần mở sau.",
+    "Bảng Tracking có scrollbar dọc/ngang rõ hơn, giữ vùng cuộn ổn định để thao tác với sheet rộng và dài dễ hơn."
+  ],
+  "1.3.10": [
+    "Bảng Tracking có hàng header nhóm màu riêng giống cấu trúc master: Chung, Đề bài, Hợp đồng, Đệ trình và Khác. Nhóm Hợp đồng được tô vàng rõ ràng theo đúng vùng H:J.",
+    "Mỗi header nhóm có nút đóng/mở. Khi đóng, cột thu hẹp thành dải mỏng nhưng vẫn giữ cấu trúc sheet và toạ độ mapping, tránh làm lệch logic đã nối.",
+    "Bàn Mapping làm rõ thanh resize panel Chi tiết bằng tay nắm màu cam luôn nhìn thấy, panel chi tiết và cây nguồn có scrollbar riêng.",
+    "Điểm neo trên node canvas chừa khoảng theo đúng phía trái/phải sau khi flip, giúp dây nối khi kéo node sang phía bên kia không còn cảm giác bị cắm ngược hoặc nằm khuất."
+  ],
+  "1.3.11": [
+    "Tối ưu chuyển tab: Ti-MAT không đọc và phân tích Form ngay khi mới mở tab Tracking; Form chỉ được chuẩn bị khi mở Mapping/Form/Double check hoặc khi xuất file.",
+    "Tối ưu xuất file: graph mapping vẫn được tính đúng tại thời điểm bấm Xuất, nhưng không còn bị tính trước khi người dùng chỉ đang xem Tracking.",
+    "Tối ưu tab Form: đánh giá từng dòng MAT chỉ chạy khi tab Form đang mở, giảm khựng khi load dự án hoặc chuyển qua Tracking/Mapping.",
+    "Tối ưu lưới Tracking: dòng người dùng tự thêm được gom theo dòng trước khi render, giảm vòng lặp thừa trên sheet dài."
+  ],
+  "1.3.12": [
+    "Sửa vòng lặp âm thầm làm cả app chậm: bản vá vùng cột cũ ghi lại cấu hình dự án liên tục dù không có gì thay đổi, nên mỗi thao tác phải dựng lại bản ghi vật liệu, bàn mapping và đánh giá. Đo trên dự án thật: bấm chọn một vật liệu 2,9 giây → 0,01 giây.",
+    "Bảng từ đồng nghĩa của \"lấy theo nhãn\" được chuẩn hoá sẵn một lần thay vì duyệt lại cho từng ô: bàn mapping 1,27 giây → 0,12 giây, đánh giá từng dòng 0,79 giây → 0,34 giây. Nội dung xuất ra không đổi — 489 phần XML của bản MAT 79 sheet giống hệt bản trước.",
+    "Form mẫu chỉ đọc một lần cho mỗi bản form: rời tab Form rồi quay lại không còn đọc lại file và tính lại từ đầu (2,2 giây → 0,02 giây).",
+    "Kết quả nặng được giữ lại khi tạm thời chưa cần, nên chuyển qua lại Tracking ↔ Form và gõ trong lưới không còn khựng."
+  ],
+  "1.3.13": [
+    "Spec gốc trở thành ĐỀ BÀI khi xuất: ô “Yêu cầu của chủ đầu tư” trên mỗi dòng MAT lấy theo hàng spec gốc (Mô tả, Kích thước, Xuất xứ, Thương hiệu, Nhà cung cấp… đọc theo cột của bảng spec). Cột hợp đồng trong Tracking chỉ dùng khi Spec không nói gì về dòng đó, nên bảng Tracking chép thiếu hay chép sai không còn kéo cả hồ sơ đi theo.",
+    "Ô đề bài tô CAM ở những dòng Spec gốc ghi khác Tracking — nhìn là biết chỗ nào đang đọc theo spec. Dòng hai bên sai lệch vẫn chữ ĐỎ như cũ; dòng vừa đỏ vừa cam thì đỏ thắng, vì một ô Excel chỉ mang được một màu chữ.",
+    "Chữ spec không còn dán kèm vào ô Đệ trình. Để cả hai bên thì hai cột giống hệt nhau và dòng nào cũng báo “trùng khớp” — spec tự làm chứng cho chính nó. Ô đệ trình từ nay đúng bằng chữ nhà thầu nộp trong Tracking.",
+    "Thứ tự nguồn của ô đề bài giữ nguyên tinh thần cũ: người duyệt sửa tay > bàn mapping > Spec gốc > Tracking. Một mã nằm ở nhiều hàng spec thì Ti-MAT không tự chọn hàng nào, đề bài giữ theo Tracking và màn hình Form nói rõ lý do.",
+    "Cách đọc nội dung từng nhóm trường không đổi: mỗi dòng MAT vẫn tìm đúng bộ nhãn của nó, chỉ khác là nay đọc được thêm từ bảng Spec gốc. Thông báo sau khi xuất cho biết đã lấy đề bài theo Spec ở bao nhiêu ô, trên bao nhiêu sheet."
+  ],
+  "1.3.14": [
+    "Thêm bảng “Phân nhóm cột” ở tab Tracking: từng cột một dòng — chữ cột, tiêu đề trong file, hai giá trị thật, Ti-MAT đang hiểu nó là gì, và ô chọn để anh chốt lại. Chốt xong là ghim: kéo ranh giới vùng, đổi sheet hay nạp Tracking bản mới đều không làm mất việc đã gán nữa.",
+    "Ti-MAT soát lại phân nhóm trước khi mapping và nói ra chỗ lệch kèm con số đếm được, ví dụ “Cột mã đang là A (Code) nhưng 88% ô là số thứ tự; cột C (Code/Mã) có 99% ô là mã vật liệu” — bấm một nút là đổi. Còn báo cả: khối bắt buộc chưa có cột nào, hai khối dùng chung một cột (so ra lúc nào cũng trùng khớp), và dòng ngay dưới tiêu đề trông như dòng thống kê.",
+    "Chỗ lệch nặng hiện thành dải cảnh báo ở mọi tab của Trích lọc kèm nút mở thẳng bảng phân nhóm — không còn chuyện ngồi sửa dây mapping cho một bảng đọc sai từ gốc.",
+    "Form RFA: mỗi ô vàng có ô chọn “Ô này là trường” — form master ghi nhãn khác đi (“Code / Mã” thay cho “Loại/ Code”) thì chỉ định một lần là xong, và chỉ định ghi theo nhãn in trên form nên dời dòng, chèn cột vẫn giữ. Bàn nối liệt kê sẵn những ô Ti-MAT chưa hiểu nghĩa để chỉ định trước khi nối dây.",
+    "Đo trên Tracking RNSVN 23/09: trước khi phân nhóm lại là 171 bản ghi, 0 mã đúng dạng, 0 nội dung đệ trình; sau khi chốt lại 9 cột theo bảng mới là 152 bản ghi, 152 mã đúng dạng, 141 có nội dung đệ trình."
+  ],
+  "1.3.18": [
+    "Sửa lỗi đơn mapping “áp xong mà không đổi gì”: bàn nối dựng từ cột thật của file (kéo thẳng cột B, C, F… từ cây nguồn) thì Ti-MAT bỏ qua toàn bộ đơn mapping mà không báo một chữ — đơn “80911” có 3 chỉnh, 0 chỉnh tới được file xuất, nên bản MAT vẫn đổ nguyên khối Description vào Nơi xuất xứ, Loại và Kích thước.",
+    "Nay dây anh vẽ được giữ nguyên, quy tắc của đơn áp đúng vào dây cùng vai (dòng form + bên đề bài/đệ trình), và mọi chỉnh không áp được đều hiện tên ngay trên bàn mapping kèm lý do — thông báo sau khi xuất cũng nhắc lại.",
+    "Bàn mapping có thêm nút “Áp quy tắc trích cho N dây”: dây nào đang đổ nguyên ô từ cột khối chữ (Details / Description / Thông tin) sẽ được gợi ý đúng quy tắc của dòng ấy — Kích thước lấy phần kích thước, Loại lấy theo nhãn type/model/code. Chỉ gợi ý, bấm mới đổi; cột một giá trị như Supplier thì không đụng tới vì nguyên ô đã là câu trả lời.",
+    "Đọc được nhãn không có dấu hai chấm: bảng ghi “Brand Dp Céline”, “Total Composition 100% Polyester”, “Useable Width in cm 295” nay vẫn trích đúng giá trị. Trước đây chỉ nhận “Nhãn: giá trị” nên những bảng này ra trống hoặc đổ cả khối."
+  ],
+  "1.3.19": [
+    "Sửa nút “Xuất Excel” của đơn mapping: bàn nối dựng từ cột thật của file thì trước đây chỉ hiện dòng “chưa dựng xong bàn mapping” rồi thôi, không có file nào tải về. Nay xuất đúng những dây đang có trên bàn (19 dây của dự án 80091 ra 19 dòng), nhập lại được chính file ấy để sửa quy tắc rồi áp ngược vào bàn.",
+    "Cột ĐÁNH GIÁ của form không còn bị cột theo dõi tiến độ chiếm chỗ: Tracking 8091 có cột “NOTE TIẾN ĐỘ TRÌNH MẪU” khớp chữ “note” nên câu “- ĐÃ TRÌNH FULL MẪU SAO (SAM), MAT” chui thẳng vào hồ sơ gửi chủ đầu tư. Nay những tiêu đề mang chữ tiến độ / trình mẫu / status / ngày bị loại khỏi vai Đánh giá.",
+    "Dòng “Mô tả chung” chỉ ghi tên vật liệu, không ghép thêm vị trí lắp đặt — vị trí đã có ô riêng ở đầu tờ form, ghép vào đây là một thông tin nằm hai chỗ."
+  ],
+  "1.3.20": [
+    "Thêm quy tắc “Tự nhận theo dòng form” cho bàn mapping: kéo cột khối chữ vào dòng nào thì Ti-MAT đọc đúng phần của dòng ấy — không phải gõ danh sách nhãn cho từng dây nữa. Nó dùng chính bộ nhận diện của dòng form (nhãn đồng nghĩa Anh–Việt đã mở rộng, dòng kích thước, xuất xứ khi nguồn thật sự nói ra), nên một lần chọn là chạy cho mọi dự án. Quy tắc “Lấy theo nhãn” vẫn còn nguyên cho những ô có nhãn riêng.",
+    "Quy tắc mới đọc theo ngữ cảnh: ô một giá trị (một dòng, không nhãn) chỉ được nhận nguyên ô ở những dòng vốn đọc cả ô — Nhà sản xuất, Nhà cung cấp, Thông số kỹ thuật. Dòng Xuất xứ hay Thương hiệu thì không, vì “DP CELINE” là tên công ty chứ không phải xuất xứ. Dòng form không nói gì thì để trống chứ không bịa.",
+    "Dòng Nhà cung cấp bên đề bài nay đọc được cột Nhà cung cấp của chính khối đề bài — trước đây chỉ bên đệ trình có, nên ô đề bài hay trống dù Tracking có dữ liệu."
+  ],
+  "1.3.21": [
+    "Thêm bước soát dây ngay trên bàn mapping: mỗi dây có trả về chữ thật cho bao nhiêu mã, dây nào không ra gì và vì sao — trỏ vào file Tracking khác, trỏ vào sheet khác, cột không có chữ nào, hay quy tắc trích không khớp. Trước đây dây nào cũng có màu như nhau nên không có cách nào biết dây nào là dây ảo.",
+    "Nút “Trỏ dây về sheet của Tracking dự án này”: bàn mapping chép từ dự án trước vẫn trỏ vào file cũ, nên bản xuất trống trơn mà bàn vẫn đủ dây. Đo trên dự án 8443: 19/19 dây trỏ vào file của dự án 8091, bản xuất 0 ô có chữ; sau khi trỏ lại còn 13 dây cần sửa, bản xuất có 64 ô có chữ.",
+    "Trỏ lại gộp các bảng nguồn về một bảng cho một sheet, dây giữ nguyên cột và ô đích — không mất dây nào."
+  ],
+  "1.3.22": [
+    "Gom hai dải cảnh báo của bàn mapping thành **một thanh thu gọn được**, chia đúng hai mức: “chỗ làm hồ sơ trống” (dây không trả về chữ) hiện trước, còn ghi chú (chỉnh của đơn không gắn được vào dây nào, dây đang đổ nguyên ô) nằm dưới. Thanh nhớ trạng thái thu/mở, nên bấm thu một lần là lần sau mở app vẫn gọn.",
+    "Hai nút việc (“Trỏ dây về sheet của Tracking dự án này”, “Áp quy tắc cho N dây”) chuyển lên ngay trên thanh, không phải mở ra mới thấy.",
+    "Bàn mapping nhúng trong app nay thu/mở và kéo rộng được **cả hai panel**: tay nắm ở mép trái (cây nguồn) và mép phải (chi tiết) — kéo để đổi rộng, bấm để thu, bấm lần nữa để mở; bề rộng và trạng thái đều được nhớ. Trước đây hai nút ấy nằm trong thanh công cụ vốn bị ẩn khi nhúng, nên không có cách nào lấy lại chỗ.",
+    "Khung hẹp thì bỏ hẳn panel cùng tay nắm của nó, không để lại dải trống chiếm chỗ.",
+    "Sửa chỗ đếm sai: chỉnh của đơn đã có dây đúng vai nhưng không mang quy tắc trước đây rơi ra ngoài cả hai cột “áp được / không áp được”, làm tổng cộng lại không khớp số chỉnh của đơn (9 + 18 trên một đơn 28 chỉnh)."
+  ],
+  "1.3.23": [
+    "**Phân nhóm cột nói bằng tiếng Excel.** Thêm bảng phạm vi năm dòng — Chung, Đề bài, Hợp đồng, Đệ trình, Khác — mỗi dòng là một cặp “Từ cột : Đến cột”. Kéo mép phải của một nhóm cũng chính là kéo mép trái của nhóm kế, nên chỉ cần đặt ranh giới một lần là cả hai nhóm theo. Nhóm nào bị bóp hết sẽ hiện chữ **rỗng** ngay tại dòng của nó, thay vì im lặng để hồ sơ xuất ra thiếu một bên.",
+    "Ba ô “vùng X bắt đầu ở cột…” cũ nằm trong khối chi tiết đã gập nay bỏ hẳn — chúng bắt người dùng tự suy ra vùng Đề bài nằm ở đâu. Vùng Hợp đồng có công tắc bật/tắt riêng cho Tracking hai khối.",
+    "Bảng “Chỉnh từng cột” gập lại, mở ra khi cần chỉnh ô lẻ; nút mở có ghi sẵn số ô đã ghim nên gập không thành chỗ giấu việc đã làm. Đổi ranh giới vẫn **giữ nguyên mọi ô đã ghim**.",
+    "**Sửa lỗi: nút ẩn hai panel của bàn mapping chưa bao giờ ẩn được gì.** Bề rộng panel được ghi thẳng vào style inline, mà luật CSS thu panel về 0 thì không bao giờ thắng được style inline — bấm ẩn thì chữ trên nút đổi còn màn hình đứng im. Nay bề rộng tính ngay trong mã, và hai nút **có chữ** (“Ẩn cây nguồn”, “Ẩn chi tiết”) nằm đầu thanh công cụ của bàn, chỗ luôn nhìn thấy kể cả khi bàn nhúng trong app.",
+    "**Sửa chồng lấp bố cục ở tab Tracking.** Ô phóng to/thu nhỏ lưới dùng `float`, mà hộp float không tính vào chiều cao khối chứa nên khối đi sau trượt lên nằm đè. Nay nó nằm cùng một hàng với thanh “+ Thêm dòng / Xoá dòng / Gộp ô”: hết đè và bớt được một dòng. Đoạn mô tả bốn dòng của “Sheet nguồn” rút còn một dòng.",
+    "Nhận thêm họ mã vật liệu dùng dấu chấm và một chữ số — `R.ST1`, `R.FB1`, `R.EP12` (Tracking MSB_ROX) và `FB-08` (bảng 8091). Luật cũ đòi dấu gạch cùng 2–3 chữ số nên không nhận một mã nào của hai họ ấy, khiến bước soát phân nhóm báo “cột mã không có ô nào giống mã vật liệu” ngay trên chính cột mã."
+  ],
+  "1.3.24": [
+    "**Sửa dứt điểm chỗ giao diện bị chồng ở đầu màn hình.** Khung app xếp các khối bằng một lưới ghi cứng **ba hàng**, trong khi nó có tới **năm** khối con: thanh trên, dòng nhắc, bảng cập nhật, dải điễn biến cập nhật, rồi mới tới phần thân. Dự án nào có điễn biến thì dải ấy rơi trúng hàng co giãn, phần thân bị đẩy xuống hàng ngầm và ăn hết chỗ — nên hàng co giãn bị bóp về **0px**. Dải cao 0px nhưng ba thẻ bên trong vẫn cao 57px nên tràn ra ngoài, nằm đè lên cột Quy trình (đo trên app thật: chồng 194 × 45 px), và vì cột Quy trình vẽ sau nên nó phủ lên thẻ, chỉ còn lòi ra một mẩu chữ. Nay khung xếp dọc bằng flex — thêm bao nhiêu khối cũng đúng, không còn đếm hàng.",
+    "Cùng lỗi ấy ở **cây mã vật liệu của tab Form**: ba hàng nhưng bốn khối con, nên dòng tóm tắt bị bóp về 0px và danh sách mã bị cắt. Đã sửa theo cùng một cách.",
+    "Thêm bài kiểm `smoke-shell-rows` canh đúng bất biến này — ai ghi số hàng trở lại là đỏ ngay, không chờ tới lúc anh nhìn thấy mới biết."
+  ],
+  "1.3.25": [
+    "**Sửa một đơn mapping tại chỗ, không đẻ đơn mới.** Dự án đang theo đơn nào thì thanh Đơn mapping có nút **“Cập nhật đơn «tên»”** — sửa xong bấm một cái là đơn ấy được ghi đè, giữ nguyên tên, id, ngày tạo, “mặc định cho form” và số lần đã áp, nên mọi chỗ đang trỏ tới nó vẫn trỏ đúng. Trước đây chỉ có một lối là gõ tên rồi lưu, nên mỗi lần chỉnh lại thêm một đơn và dự án cũ vẫn trỏ về bản cũ.",
+    "Mỗi đơn trong danh sách có thêm **Ghi đè** (lấy mapping đang dùng trên bàn đè lên đơn ấy) và **Nhân bản** (chỗ thử một hướng khác mà không động vào bản đang chạy; bản sao không mang theo “mặc định cho form” và số lần đã áp vì nó chưa từng được dùng). Đơn mà dự án đang theo được tô riêng và ghi rõ “Dự án này đang theo”.",
+    "Nút Cập nhật / Ghi đè **tắt khi bàn chưa có thay đổi nào** — bấm nhầm lúc đó là ghi một đơn rỗng đè lên đơn cũ.",
+    "**Dải trên đầu màn hình thành Lịch sử chỉnh sửa, bấm được để hồi quy.** Mỗi lần sửa phân nhóm cột, bàn mapping, ô trong sheet hay trường form đều thành một bước có giờ và lời mô tả thật (“11 trường đã gán cột”, “17 ô sửa tay”). Bấm một bước là cấu hình quay về đúng lúc đó. Việc quay về **cũng được ghi thành một bước mới**, nên không có đường nào mất: quay nhầm thì quay tiếp về bước trước đó.",
+    "Lịch sử chỉ giữ **quyết định** — phân nhóm, mapping, ô sửa tay, trường form. File nguồn đã nạp, ảnh nhúng và kết quả xuất không nằm trong đó, nên quay về một bước không bao giờ làm mất file. Mấy lần sửa cùng một việc liền nhau được gộp làm một bước; lịch sử chặn ở 40 bước và 1,5 MB nên không phình theo thời gian. Nạp file và đồng bộ Tracking là **mốc**, luôn đứng riêng.",
+    "**Bỏ FIX khỏi giao diện**: hai nút “FIX” và “Danh sách FIX” trên thanh trên, chế độ khoanh vùng, bảng FIX và ô đếm FIX ở Dashboard đều gỡ hẳn. File ghi chú cũ `data/timat-fix-notes.json` **không bị xoá**, app chỉ không đọc nữa."
+  ],
+  "1.3.26": [
+    "**Sửa lỗi bấm Syncs là app tắt ngóm, cửa sổ đen.** Bước dựng lại cấu hình sau khi đồng bộ Tracking chuẩn bị chỗ cho **bốn** vùng — Chung, Đề bài, Đệ trình, Khác — nhưng quên vùng **Hợp đồng**. Dự án nào có gán trường cho vùng Hợp đồng (8443 có 2, 80091 có 1) thì nó ghi vào chỗ không tồn tại và ném lỗi ngay giữa chừng, React gỡ cả màn hình. Nay chỗ ấy đọc thẳng danh sách vùng của Ti-MAT, nên thêm vùng nào về sau cũng không vỡ lại.",
+    "Hai hệ quả cùng gốc được sửa luôn: **ranh giới vùng Hợp đồng không còn biến mất** sau mỗi lần đồng bộ (trước đây cột của nó lặng lẽ rơi sang Đề bài), và **thay đổi chữ ở cột Hợp đồng nay hiện trong bảng xem trước** — trước đây bảng ấy chỉ soi ba vùng nên đổi gì ở Hợp đồng cũng báo là \"không đổi\".",
+    "**Lỗi trong một màn hình không còn làm tắt cả app.** Chỗ nào ném lỗi thì Ti-MAT hiện một trang báo đọc được: lỗi gì, ở đâu, và nút tải lại — thay vì một cửa sổ đen không nói gì. Dữ liệu đã lưu vẫn nguyên."
+  ],
+  "1.3.27": [
+    "**Sửa lỗi: quy tắc anh tự chọn trên một dây bị đơn mapping đè lại, lặng lẽ, mỗi lần dựng bàn.** Nối dây xong, chọn quy tắc trích, lưu — nhưng cứ mở lại hay bấm xuất là đơn mapping đặt quy tắc của nó về chỗ cũ. Không một dòng nào báo, nên nhìn thì dây vẫn đúng mà file xuất vẫn sai. Nay dây nào có quy tắc **anh tự chọn** thì đơn không đè lên nữa.",
+    "Đo trên dự án 8443: dây cột “THÔNG TIN ĐỆ TRÌNH” → ô *Thông số kĩ thuật · Đệ trình* được chọn tay quy tắc “Thông số kỹ thuật vật liệu” (không thấy nhãn thì giữ nguyên cả khối), nhưng đơn “Chichi” đè bằng “Lấy theo nhãn”. Hệ quả: chỉ 5 mã vải/sơn có nhãn “Thành phần cấu tạo” ra chữ, còn **16 mã đá chỉ có “Hoàn thiện / Kích thước / Đội dày” ra rỗng và file MAT in N/A**. Sau khi sửa: **20/21 mã** ra chữ (mã còn lại vốn trống ô nguồn).",
+    "Chỗ nào đơn bị bỏ qua vì lý do này được **kể tên** trong thanh ghi chú của bàn mapping — không còn im lặng ở cả hai chiều.",
+    "Trong bảng chi tiết của một dây, quy tắc tự chọn nay có ghi rõ “đơn mapping không đè lên” kèm nút **theo đơn mapping** để trả dây về cho đơn khi cần."
+  ],
+  "1.3.28": [
+    "**Ti-MAT đọc được “motip chuẩn” của Tracking.** Khuôn anh ghi sẵn trong file — dòng đầu là tên sản phẩm, rồi *Nơi xuất xứ / Nhà sản xuất / Nhà cung cấp / Loại-Model / Kích thước, chủng loại*, rồi **Thông số kỹ thuật:** mở một khối nhiều dòng — nay được đọc đúng từng trường một, thay vì dồn cả khối vào một ô.",
+    "**Thông số kĩ thuật**: “Thông số kỹ thuật:” không có chữ trên cùng dòng, giá trị nằm ở các dòng dưới. Luật cũ đọc dòng ấy ra rỗng rồi dừng, nên ô này hoặc trống, hoặc nuốt nguyên cả khối (xuất xứ, nhà sản xuất, nhà cung cấp dồn vào một ô — chỗ anh gọi là “dàn trải”). Nay nó lấy đúng phần dưới nhãn, dừng ở nhãn cùng cấp kế tiếp. Đo trên 8443: cột đề bài **2/24 → 17/24** mã ra chữ, và cột đệ trình đổi từ ba chữ “Thông số kỹ thuật:” thành đủ các dòng thông số thật.",
+    "**Nơi xuất xứ**: quy tắc “Xuất xứ nếu có nói” nay đọc thẳng dòng “Nơi xuất xứ: …” khi nguồn có ghi, thay vì chỉ dò mấy chữ “trong nước / nhập khẩu”. Đo trên 8443: **6/24 → 17/24**. Bàn mapping và bộ xuất dùng chung đúng một hàm — trước đây mỗi nơi giữ một bản chép riêng nên hai nơi trả lời khác nhau.",
+    "**Kích thước, chủng loại**: đọc dòng có nhãn trước, lọc theo nội dung sau. Câu “Theo bản vẽ thiết kế và yêu cầu thực tế của dự án.” không có mm/cm nào nên trước đây ra rỗng. Đo trên 8443: **13/24 → 17/24** (đề bài) và **15/24 → 19/24** (đệ trình).",
+    "**Thương hiệu**: nhận dòng tên sản phẩm ở đầu khối (“NEW CALACATTA MARBLE”, “8816SD”) — motip chuẩn không có nhãn “Brand:” nào để tìm. Bảng nào viết nhãn không có dấu hai chấm thì vẫn theo lối cũ, không đoán bừa dòng đầu.",
+    "**Nhà sản xuất** đọc thêm được từ nhãn trong khối, khi Tracking không có cột riêng.",
+    "**Ổn định hơn sau mỗi lần sửa**: khoá của một chỉnh trong đơn mapping mang theo số thứ tự nguồn, nên thêm một cách đọc vào giữa danh sách là mọi đơn đã lưu trỏ sai — lần xuất sau mất đúng mấy chỗ vừa sửa. Mọi cách đọc mới lần này đều nối vào **cuối** danh sách, và thứ tự ưu tiên do mã quyết định chứ không do vị trí khai báo. Có bài kiểm ghim lại đúng bộ số ấy."
+  ],
+  "1.3.29": [
+    "**Tìm ra vì sao “đã có liên kết mà vẫn thiếu”.** Cột **“THÔNG TIN ĐỆ TRÌNH”** — cả khối nhà thầu trình — không khớp từ khoá nào nên không được gán vai, dù trên bàn mapping dây vẫn vẽ đầy đủ. Mọi dòng bên **đệ trình** của form vì thế ra N/A, chỉ Nhà sản xuất và Nhà cung cấp có chữ (hai dòng ấy đọc cột NCC bên cạnh). Cột “MÔ TẢ CHUNG” và cột “NCC” cũng không ai nhận. Nay Ti-MAT nhận đủ tên cột tiếng Việt của motip chuẩn.",
+    "Thêm nút **“Nhận lại theo tiêu đề”** ở bảng Phân nhóm cột: đoán lại vai cho từng cột theo tiêu đề trong file, **giữ nguyên mọi ô đã ghim**, và nói rõ nhận thêm được mấy ô. Dự án cũ không bao giờ tự đoán lại (đúng như thế — đoán lại sau lưng là xoá việc người dùng đã gán), nên cần một nút để tự bấm.",
+    "**Cảnh báo nay có việc để làm.** Mỗi dòng “… : đích chưa có mapping” trong bảng *điểm cần xem* có thêm nút **Nối từ “…”** — Ti-MAT chỉ ra đúng cột nên nối và nối khi anh bấm; Ctrl+Z hoàn tác. Không tìm ra cột chắc chắn thì **không hiện nút**, thà im còn hơn nối sai. Cụm từ khớp dài hơn thì thắng, nên ô đệ trình không bị gợi nhầm sang khối “Details” tiếng Anh ở giữa.",
+    "**Áp đơn mapping không còn ghim bàn vào file cũ.** Đồ thị trong đơn được dựng trên Tracking của dự án trước; áp nguyên si là mọi dây trỏ về file ấy — nhìn vẫn xanh mà không ô nào nhận được chữ. Nay bàn được trỏ lại về đúng file và sheet của dự án đang mở ngay lúc áp."
+  ],
+  "1.3.30": [
+    "**Hồ sơ chạy bằng bàn mapping, và nói ra bằng con số.** Mỗi lần xuất, thông báo ghi rõ *“Bàn mapping điền x/y ô”* và còn bao nhiêu ô theo logic dựng sẵn. Trước đây hai nguồn ấy lẫn vào nhau: bàn mapping có chết hẳn thì hồ sơ vẫn ra chữ, nên không cách nào biết mình đang chạy bằng mapping hay bằng bảng dựng sẵn.",
+    "Logic dựng sẵn **không bị gỡ** — dòng nào chưa ai nối mà bỏ nó là hồ sơ trắng ô. Nhưng nay nó là phần **đếm được**, và con số chỉ thẳng những dòng còn phải nối để mapping lo hết.",
+    "**Bộ xuất tự trỏ bàn về đúng file Tracking của dự án** trước khi tính, không đụng vào bàn đã lưu. Bàn còn trỏ về file cũ (do áp một đơn mapping dựng từ dự án khác) thì mọi dây là dây mồ côi và bàn trả về **0 giá trị** — nhìn vẫn xanh, mà mọi thứ chỉnh trên bàn không tới được file xuất."
+  ],
+  "1.3.31": [
+    "Thêm chặng \"Đổ SPEC\": đổ Tracking thẳng ra hồ sơ SPEC, mỗi nhóm một sheet, mỗi vật liệu một khối.",
+    "Thêm ô nạp \"Mẫu SPEC\" ở Input — mẫu SPEC không phải Form nên có ô riêng.",
+    "Cột Tracking nhận theo tiêu đề, ô đích nhận theo nhãn trong khối mẫu, nên mẫu VLHT và FUR dùng chung một đường.",
+    "Đổ được cả hình \"trong ô\" (Place in Cell) — loại hình macro Excel không đọc được. Trên hồ sơ 8205: thêm 102 tấm hình phụ mà bản macro đánh mất.",
+    "Trước khi xuất, màn hình nói rõ sẽ đổ bao nhiêu nhóm, vật liệu, ô, hình loại nào, và dòng nào trong khối đang bị ẩn."
+  ],
+  "1.3.32": [
+    "Khi xuất SPEC, chọn được bộ **VLHT** hay **FUR**. Mẫu tự đề nghị qua cờ ẩn dòng — dòng đổ ảnh phụ đang ẩn thì đề nghị VLHT — nhưng người dùng chốt.",
+    "Bộ VLHT không đổ ảnh phụ, nên file về đúng dung lượng cũ: **15,9 MB** so với 16,8 MB của bản macro, mà không thiếu tấm nào đang dùng.",
+    "Chọn FUR trên mẫu đang ẩn dòng ảnh phụ thì Ti-MAT mở đúng dòng ấy. Mọi dòng ẩn khác giữ nguyên.",
+    "Ảnh đi thẳng byte gốc: không nén lại, không hạ phân giải. Ảnh trùng byte chỉ lưu một lần.",
+    "Trước khi xuất, màn hình cân sẵn số MB ảnh theo từng chỗ đổ, để biết file sẽ nặng bao nhiêu."
+  ],
+  "1.3.33": [
+    "**Sửa lỗi app không thấy bản cập nhật mới.** Trước đây app dừng ở thư mục đầu tiên tồn tại; D:Ti-MAT-Update có bản 1.3.30 đúng bằng bản đang chạy nên nó dừng ở đó và không nhìn tiếp. Nay xem hết mọi chỗ, bản mới nhất thắng, và nói rõ đã tìm ở đâu thấy gì.",
+    "**Một nút nguồn cho mọi kiểu form.** Bỏ ô \"Mẫu SPEC\" riêng — nạp mẫu SPEC thẳng vào ô Form, Ti-MAT tự nhận ra nó là bảng MAT, tờ bìa RFA hay mẫu SPEC. Tách ô làm dự án mãi 1/2 và khoá chặng Trích lọc.",
+    "Chọn bộ **VLHT** hay **FUR** khi xuất SPEC. Mẫu đề nghị qua cờ ẩn dòng, người dùng chốt. Bộ VLHT không đổ ảnh phụ nên file về đúng dung lượng cũ.",
+    "Ảnh đi thẳng byte gốc: không nén lại, không hạ phân giải; ảnh trùng byte chỉ lưu một lần."
+  ],
+  "1.3.34": [
+    "**Bàn mapping nối thẳng vào khối SPEC.** Nạp mẫu SPEC vào ô Form là có ngay chín ô đích: Chủng loại, Mã số, Số hiệu, Kích thước, Hoàn thiện, Nhà cung cấp, Vị trí, Thông số kỹ thuật, Ghi chú.",
+    "Bốn ô TEL/EMAIL/WEB/LIÊN HỆ cố ý không cho nối — chúng là công thức tự tra theo nhà cung cấp, nối dây vào là đạp mất công thức.",
+    "**Sửa lỗi ảnh bị co thành 14×14 px.** Chỗ dán ảnh trước đây neo vào một ô cao 15pt nên mọi tấm ảnh teo lại gần như không thấy. Nay Ti-MAT đo khung mẫu vẽ bằng viền (C6:F15) và ảnh lấp đúng khung — đo lại: 270×270 px.",
+    "Mẫu vẽ khung tới đâu ảnh lấp tới đó; sửa khung trong mẫu thì Ti-MAT theo, không phải gõ toạ độ."
+  ],
+  "1.3.35": [
+    "**Sửa lỗi app dừng giữa chừng khi mở Trích lọc với mẫu SPEC** (\"Cannot read properties of undefined (reading 'split')\"). Ô đích của mẫu SPEC thiếu tên hiển thị nên sơ đồ mapping không vẽ được.",
+    "Nút xuất giờ đọc **\"Đổ hồ sơ SPEC\"** khi form là mẫu SPEC, và mở thẳng chặng Đổ SPEC — không xuất nhầm theo đường form RFA (mỗi mã một sheet rời, sai kiểu hồ sơ)."
+  ],
+  "1.3.36": [
+    "**Bộ cài không còn mang hồ sơ dự án.** Từ 1.3.35 trở về trước, bộ cài đóng kèm 45 tệp tài liệu (80 MB) lấy từ thư mục làm việc, nên mỗi máy cài mới đều nhận hồ sơ của một dự án khác. Nay bộ cài chỉ còn mã chương trình.",
+    "**Mở bản mới thấy danh sách trống là đúng, không phải mất dữ liệu.** Kho không còn được nạp sẵn khi cài; dữ liệu của máy này vẫn nằm nguyên trong thư mục làm việc như cũ.",
+    "**Bỏ `tesseract.js`** khỏi gói: không chỗ nào trong bản đóng gói dùng tới, mà khi chạy nó tải dữ liệu nhận dạng chữ từ mạng — trái yêu cầu tự chủ, không phụ thuộc hạ tầng ngoài."
+  ],
+  "1.3.37": [
+    "**Trích lọc mở nhanh hơn và thao tác không còn khựng.** Tracking có nhiều cột/dòng chỉ kẻ viền, tô màu hoặc chứa công thức ra rỗng nay không bị tính là cột dữ liệu nữa: chỉ phần có chữ hoặc có ảnh mới hiện. Đo trên một Tracking 124 cột mà chữ chỉ nằm trong 36 cột: mở Trích lọc từ 1,3–3,4 giây còn khoảng 0,8 giây; kéo ranh giới nhóm hay gán cột từ 140–290 ms còn 33–64 ms.",
+    "Phần bỏ đi được nói rõ ở cuối lưới (vd. \"Bỏ 88 cột và 2.311 dòng cuối sheet chỉ có định dạng\"). Cột trống nằm giữa hai cột có chữ vẫn giữ nguyên chỗ, nên mapping và các ô đã ghim không xê dịch.",
+    "**Cột mang tên mặc định \"Column1, Column2…\"** (đầu bảng do Excel / Power Query đặt) nay lấy tên thật ở dòng ngay phía trên. Bảng \"Chỉnh từng cột\" ghi rõ tên lấy từ dòng nào. \"Nhận lại theo tiêu đề\" vì thế nhận ra được nhiều trường hơn. Ô tiêu đề để trống thật vẫn để trống như cũ."
+  ],
+  "1.3.38": [
+    "**Tracking không còn đọc sheet ẩn.** Sheet mà Excel đặt ẩn (thường là bảng tra của macro) và sheet anh đã ẩn trong Ti-MAT không được nạp nữa — chỉ còn sheet đang chọn và các sheet đang hiện. Nạp nhẹ hơn; thanh tab ghi rõ \"N sheet ẩn trong file — không đọc\". Ẩn hay hiện lại một sheet thì Ti-MAT đọc lại file. Form master không đổi: vẫn đọc đủ mọi sheet.",
+    "Nút \"sheet đang ẩn — hiện lại\" nay chỉ đếm những sheet bấm vào là hiện được.",
+    "**Tên cột không còn là số hay mã lỗi.** Bản 1.3.37 có thể lấy \"0\" hoặc \"#REF!\" ở dòng trên làm tên cột; nay bỏ qua và tìm tiếp tên thật."
+  ],
+  "1.3.39": [
+    "**Bàn nối mới ở chặng Đổ SPEC.** Trái là mọi trường đọc được từ Tracking, phải là từng ô của mẫu. Kéo dây, hoặc bấm trường rồi bấm ô; nút \"Tự nối theo tên\" nối sẵn các ô còn trống. Dây trên bàn là thứ quyết định file SPEC, trước đây dây nối không đi tới file.",
+    "Xem thử từng vật liệu ngay trên bàn, kèm ảnh thật. Dây lưu theo tên tiêu đề: nạp REV mới chèn thêm cột không bị lệch, cột đổi tên thì app báo.",
+    "**File SPEC:** không còn mở ở chế độ nhóm [Group] (sửa một ô là sửa mọi sheet). TEL, EMAIL, WEB, LIÊN HỆ ra đúng thay vì 0. Bìa và bìa lót có tên dự án. Có vùng in và ngắt trang. Sheet MASTER_TEMPLATE được ẩn.",
+    "**Ảnh không còn che ô MÃ SỐ.** Ảnh chính nằm đúng khung C7:F15.",
+    "ĐỢT 1/2/3 không còn bị tính là phòng trong VỊ TRÍ.",
+    "**Nhanh hơn:** kéo chọn vùng trên lưới Tracking nhanh gấp 11 lần, bấm ô không còn khựng, quay lại Trích lọc còn khoảng 0,4 giây. Không còn đơ cửa sổ khi đọc Tracking lớn."
+  ],
+  "1.3.40": [
+    "**Công thức ô vàng lấy được một phần của ô.** {col.K#-1} lấy dòng cuối, {col.K|sau} lấy phần sau dấu | (tự tìm dòng có dấu ấy), {col.K|truoc} phần trước, {col.K#2} dòng 2, {col.K|nhan:Code} giá trị sau nhãn Code:. Thêm ? ở cuối là có thì lấy: mã không có phần ấy thì bỏ qua, ô vẫn ra chữ.",
+    "Không cần gõ: dưới mỗi phần của công thức có hàng nút Lấy (Cả ô, Dòng cuối, Sau dấu |, Dòng 1, 2…), kèm số mã ra chữ trên cả dự án.",
+    "Hai phần lấy từ cùng một ô mà trùng nhau thì chỉ giữ một, không lặp chữ.",
+    "**So sánh với Spec gốc là một lựa chọn.** Tắt thì bỏ qua bước này: không cắt spec, không đối chiếu, không cảnh báo. Bật thì ô lệch chỉ đổi màu để cảnh báo, Ti-MAT không sửa chữ nào. Form RFA mặc định tắt nếu dự án chưa nạp spec; form MAT giữ như cũ."
+  ],
+  "1.3.41": [
+    "**Ô Details đọc theo nội dung, không theo số dòng.** Người nhập để kích thước ở dòng 2 hay dòng 5 đều được: {col.K|kichthuoc} lấy dòng kích thước, {col.K|chungloai} chủng loại, {col.K|hoanthien} hoàn thiện, {col.K|mau} màu, {col.K|hang} dòng hãng (có dấu |), {col.K|ma} mã. Mã nào không có dòng ấy thì để trống, không lấy nhầm dòng khác.",
+    "Không cần gõ: hàng nút **Theo nội dung** dưới phần lấy từ một cột, kèm số mã nhận ra được trên cả dự án.",
+    "**Công thức chỉ có chữ** (ví dụ ô Theo HĐ và BOQ) giờ ghi đúng chữ ấy vào mọi sheet; trước đây ô ra trống.",
+    "**Vị trí sử dụng: mỗi vị trí một dòng** khi xuất, thay cho một dòng dài cách nhau bởi dấu phẩy. Tên tiếng Anh và tiếng Việt của cùng vị trí nằm chung một dòng. Lấy riêng từ một cột: {col.D|vitri}.",
+    "**Lọc mã khi xem thử ô vàng**: tìm theo mã, tên; xem riêng mã sẽ xuất hay không xuất (cùng luật với lúc xuất file); lọc theo trạng thái của ô đang chọn."
+  ],
+  "1.3.42": [
+    "**Bảng form cho MAT.** Tab Mapping của form MAT mở dạng bảng giống ô vàng RFA: mỗi ô form hiện chữ sẽ xuất ở mã đang xem, kèm dây đổ vào nó. Chọn, tìm, lọc mã như RFA. Nút Canvas vẫn còn để kéo dây.",
+    "Bấm một ô để chọn phần cần lấy: cả ô, dòng n, dòng cuối, sau dấu |, hoặc theo nội dung (Chủng loại, Hoàn thiện, Kích thước, Màu, Hãng, Mã). Mỗi nút kèm số mã ra chữ. Áp lại đơn mapping không đè lên lựa chọn này.",
+    "**Tự học, chỉ gợi ý.** Xuất file thì Ti-MAT nhớ cách lấy từng ô; lần sau gặp ô chưa có cách lấy sẽ gợi ý, bấm Nhận mới áp. Mã bị nhận sót dòng: bấm \"là Kích thước…\" để chỉ, rồi bật \"Dùng mẫu đã học\" để Ti-MAT dùng mẫu ấy cho mọi mã. Mẫu chỉ lưu trên máy.",
+    "Đọc cột Details tốt hơn khi người nhập ghi gộp bằng dấu _, để mã ở dòng đầu, viết chủng loại và hoàn thiện chung một dòng, hoặc ghi tên sản phẩm không số.",
+    "Hàng nút \"Theo nội dung\" chỉ hiện ở cột dạng Details, không còn ở cột Vị trí.",
+    "Sửa: đổi quy tắc trên bàn MAT nối thẳng từ cột trước đây mất khi tải lại trang."
+  ],
+  "1.3.43": [
+    "**Bàn mapping MAT gộp một màn.** Bảng form, khung chỉnh bên phải và Sơ đồ dây (canvas) ngay dưới bảng — không còn hai tab. Chọn ô ở bảng thì sơ đồ sáng đúng trường ấy; bấm trường trên sơ đồ thì bảng chọn đúng ô ấy. Sơ đồ thu gọn được.",
+    "**Gõ tay cho riêng từng mã.** Bấm đúp một ô (hoặc gõ ở khung bên phải), Ctrl+Enter để lưu. Chỉ mã đang xem đổi; dây, quy tắc và các mã khác giữ nguyên. Tab Form và file xuất dùng đúng chữ ấy.",
+    "**Về mặc định:** nút ↺ trên từng ô gõ tay, hoặc \"Về mặc định cả mã\" trên thanh mã. Ô gõ tay có nhãn \"Gõ tay\" và hiện kèm chữ Ti-MAT tự lấy để so.",
+    "Thanh mã luôn nằm trên cùng khi cuộn; lọc được \"Mã có ô gõ tay\" và ô gõ tay theo từng ô. Mã có sửa hiện dấu ✎ trong danh sách."
+  ],
+  "1.3.44": [
+    "**Bàn mapping MAT đặt song song.** Trường Tracking bên trái, bảng form ở giữa, khung chỉnh bên phải; dây vẽ thẳng từ trường tới đúng ô của bảng. Bấm dây để gỡ.",
+    "**Kéo trường thả vào ô, có hút:** khi kéo lên bảng, ô gần con trỏ nhất tự sáng và dây bám vào ô — thả là nối, không cần ngắm trúng ô. Cột chưa có trên bàn cũng kéo được: Ti-MAT tự đưa cột lên rồi nối.",
+    "**Kéo giãn độ rộng** cột trường và khung chỉnh bằng hai thanh kéo (bấm đúp để về mặc định); Ti-MAT nhớ cho lần sau. Cột form chưa có dây tự hẹp lại.",
+    "Sơ đồ canvas đầy đủ vẫn ở dưới, thu gọn sẵn — dùng khi cần bước biến đổi, gộp nhóm."
+  ],
+  "1.3.45": [
+    "**Sửa: dây trên bàn mapping MAT trỏ đúng ô.** Khi giao diện để tỉ lệ khác 100% (mục Giao diện), dây bị lệch lên trên/sang trái — dây của ô D8 trỏ về C8. Nay dây luôn bám đúng ô và đúng trường, cả khi cuộn bảng hay kéo giãn cột.",
+    "**Sơ đồ thu nhỏ** ở đầu khung bên phải: trường đang nối bên trái, ô form bên phải, dây xanh khi ô có chữ, xám khi trống, ô đang chọn được tô màu. Bấm ô để nhảy tới ô ấy trên bảng.",
+    "Thiếu chỗ thì bảng cuộn ngang thay vì bóp cột tới mức không đọc được."
+  ]
+}

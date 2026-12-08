@@ -1,0 +1,268 @@
+/* Bàn nối form ô vàng (1.1.x). Dùng token của styles.css. */
+/*
+ * Chiếm đủ bề ngang của tab. Khung cha co theo nội dung, còn các cột ở đây là
+ * `minmax(0, …)` để chữ dài xuống dòng thay vì tràn — không ép 100% thì cả bàn
+ * co lại và cột ô vàng còn vài chục điểm ảnh (lỗi đo trên bản vá đầu).
+ */
+.slot-board, .slot-work, .slot-canvas { width: 100%; box-sizing: border-box; }
+.slot-board { display: grid; gap: 12px; min-width: 0; }
+.slot-board-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.slot-board-head h3 { margin: 0 0 4px; font-size: 15px; }
+.slot-board-head p { margin: 0; max-width: 78ch; color: color-mix(in srgb, var(--label) 64%, transparent); font-size: 12.5px; }
+.slot-board-stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.slot-board-stats span { padding: 4px 10px; border-radius: 999px; background: var(--fill); font-variant-numeric: tabular-nums; }
+.slot-board-stats .is-warn { background: color-mix(in srgb, #9c0006 22%, transparent); }
+.slot-board-stats .is-mute { opacity: 0.7; }
+
+.slot-presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+.slot-presets select, .slot-presets input, .slot-filter, .slot-recipe input, .slot-paper-bar select {
+  background: var(--fill); color: var(--label); border: 1px solid var(--separator); border-radius: var(--radius-sm);
+  padding: 6px 9px; font: inherit; font-size: 12.5px; min-width: 0;
+}
+.slot-presets input { min-width: 220px; }
+
+/* Bàn nối bên trái, inspector bên phải; màn hẹp thì inspector xuống dưới. */
+.slot-work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 330px); gap: 12px; align-items: start; min-width: 0; }
+@media (max-width: 1420px) { .slot-work { grid-template-columns: minmax(0, 1fr); } }
+
+.slot-canvas {
+  position: relative; display: grid; grid-template-columns: minmax(210px, 270px) 96px minmax(0, 1fr);
+  align-items: start; min-width: 0;
+}
+.slot-sources, .slot-paper, .slot-inspector {
+  background: var(--surface); border: 1px solid var(--separator); border-radius: var(--radius); padding: 10px; min-width: 0;
+  box-sizing: border-box;
+}
+.slot-sources { grid-column: 1; max-height: 720px; overflow: auto; display: grid; gap: 10px; align-content: start; }
+.slot-paper { grid-column: 3; }
+.slot-filter { width: 100%; box-sizing: border-box; }
+.slot-sources h4 { margin: 4px 0 6px; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
+.slot-sources section.is-used h4 { color: var(--tint); opacity: 1; }
+.slot-sources ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.slot-sources li {
+  display: grid; gap: 1px; padding: 5px 8px; border-radius: var(--radius-sm); background: var(--fill); cursor: grab;
+  font-size: 12px; border: 1px solid transparent; min-width: 0;
+}
+.slot-sources li:hover, .slot-sources li.is-hover { background: var(--fill-strong); }
+.slot-sources li.is-linked { border-color: color-mix(in srgb, var(--tint) 45%, transparent); }
+.slot-sources li small { opacity: 0.66; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-src-path { color: var(--tint); opacity: 0.9 !important; }
+
+.slot-paper-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 12px; }
+.slot-paper-bar label { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.slot-paper ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.slot-paper li {
+  display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1.15fr) 48px; gap: 8px; align-items: center;
+  padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid transparent; cursor: pointer; font-size: 12.5px; min-width: 0;
+}
+.slot-paper li:hover { background: var(--fill); }
+.slot-paper li.is-active { border-color: var(--tint); background: color-mix(in srgb, var(--tint) 10%, transparent); }
+.slot-paper li.is-drop { border-color: var(--green); border-style: dashed; background: color-mix(in srgb, var(--green) 12%, transparent); }
+.slot-paper li.is-cont { opacity: 0.75; }
+.slot-paper code, .slot-inspector code { font-size: 11px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.slot-label { display: grid; min-width: 0; }
+.slot-label strong { overflow-wrap: anywhere; }
+.slot-label small { opacity: 0.66; color: var(--tint); overflow-wrap: anywhere; }
+.slot-value {
+  padding: 4px 8px; border-radius: 6px; background: #fff7c2; color: #2b2400; min-height: 18px;
+  overflow-wrap: anywhere; min-width: 0; font-size: 12px;
+  /* Xuống dòng trong ô form hiện đúng như khi mở Excel (Vị trí: mỗi vị trí một dòng). */
+  white-space: pre-line;
+}
+.slot-value.is-canhbao { color: #9c0006; font-weight: 700; }
+.slot-value.is-nguoidung, .slot-value.is-trong { background: color-mix(in srgb, #fff7c2 45%, transparent); color: #6b6030; }
+.slot-value.is-thieu { background: color-mix(in srgb, #fff7c2 45%, transparent); }
+.slot-count { display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; font-size: 11px; font-variant-numeric: tabular-nums; }
+.slot-count span { padding: 1px 6px; border-radius: 999px; }
+.slot-count .is-canhbao { background: color-mix(in srgb, #9c0006 30%, transparent); }
+.slot-count .is-thieu { background: var(--fill-strong); }
+
+/* Dây nối: nằm trên cả bàn, chỉ nét dây bắt chuột. */
+.slot-wires { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 3; }
+.slot-wire path { fill: none; }
+.slot-wire-hit { stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: pointer; }
+.slot-wire-line { stroke: color-mix(in srgb, var(--green) 70%, transparent); stroke-width: 1.6; opacity: 0.55; transition: opacity var(--motion-fast) ease, stroke-width var(--motion-fast) ease; }
+.slot-wire circle { fill: color-mix(in srgb, var(--green) 80%, transparent); opacity: 0.7; }
+.slot-wire.is-canhbao .slot-wire-line { stroke: #e0454b; }
+.slot-wire.is-canhbao circle { fill: #e0454b; }
+.slot-wire.is-thieu .slot-wire-line, .slot-wire.is-trong .slot-wire-line { stroke: var(--separator); }
+.slot-wire.is-thieu circle, .slot-wire.is-trong circle { fill: var(--separator); }
+.slot-wire.is-off .slot-wire-line { stroke-dasharray: 4 4; }
+.slot-wire.is-lit .slot-wire-line { opacity: 1; stroke-width: 2.6; }
+.slot-wire.is-lit circle { opacity: 1; }
+.slot-wire.is-picked .slot-wire-line { stroke: var(--tint); }
+.slot-wire-menu {
+  position: absolute; z-index: 4; transform: translate(-50%, -50%); display: flex; gap: 6px; align-items: center;
+  padding: 4px 6px 4px 10px; border-radius: 999px; background: var(--glass-bg-strong); border: 1px solid var(--separator);
+  box-shadow: var(--float-shadow-soft); font-size: 11.5px; white-space: nowrap;
+}
+.slot-wire-menu button { display: inline-flex; gap: 3px; align-items: center; border: 0; border-radius: 999px; padding: 3px 8px; background: color-mix(in srgb, var(--red) 22%, transparent); color: var(--label); cursor: pointer; font: inherit; }
+
+.slot-inspector { display: grid; gap: 10px; font-size: 12.5px; }
+.slot-inspector h4 { margin: 0; font-size: 14px; }
+.slot-muted { margin: 0; opacity: 0.66; font-size: 12px; }
+.slot-recipe { display: grid; gap: 4px; }
+.slot-recipe-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.slot-token {
+  display: inline-flex; gap: 4px; align-items: center; padding: 3px 4px 3px 9px; border-radius: 999px;
+  background: color-mix(in srgb, var(--tint) 18%, transparent); font-size: 12px;
+}
+.slot-token.is-picked { outline: 1.5px solid var(--tint); }
+.slot-token button { display: inline-flex; border: 0; background: transparent; color: var(--label); cursor: pointer; padding: 2px; border-radius: 999px; }
+.slot-token button:hover { background: color-mix(in srgb, var(--red) 30%, transparent); }
+.slot-sep { font-family: ui-monospace, monospace; opacity: 0.7; }
+.slot-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.slot-preview { display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-sm); background: var(--fill); }
+.slot-preview-head { display: flex; gap: 8px; align-items: center; }
+.slot-preview-value { padding: 6px 8px; border-radius: 6px; background: #fff7c2; color: #2b2400; overflow-wrap: anywhere; white-space: pre-line; }
+.slot-preview-value.is-canhbao { color: #9c0006; font-weight: 700; }
+.slot-parts, .slot-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.slot-parts li { display: grid; gap: 1px; padding: 4px 6px; border-left: 3px solid var(--green); overflow-wrap: anywhere; }
+.slot-parts li.is-canhbao { border-left-color: #c0392b; }
+.slot-parts li.is-thieu, .slot-parts li.is-nguoidung { border-left-color: var(--separator); }
+.slot-parts small { opacity: 0.62; }
+.slot-checks li { display: flex; gap: 6px; align-items: flex-start; }
+.slot-checks li.is-bad { color: var(--red); }
+.slot-dist { display: flex; flex-wrap: wrap; gap: 8px; font-variant-numeric: tabular-nums; }
+
+.slot-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: var(--fill-strong); }
+.slot-chip.is-khop { background: color-mix(in srgb, var(--green) 24%, transparent); }
+.slot-chip.is-canhbao { background: color-mix(in srgb, #9c0006 36%, transparent); }
+.slot-chip.is-nguoidung { background: color-mix(in srgb, var(--yellow) 26%, transparent); }
+
+.slot-sheets { display: grid; gap: 10px; }
+.slot-sheets header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; font-size: 12.5px; }
+.slot-sheets header p { margin: 0; }
+.slot-sheets-scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--separator); border-radius: var(--radius); }
+.slot-sheets table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.slot-sheets th, .slot-sheets td { padding: 5px 8px; border-bottom: 1px solid var(--separator); text-align: left; white-space: nowrap; }
+.slot-sheets th { position: sticky; top: 0; background: var(--surface); font-variant-numeric: tabular-nums; }
+.slot-sheets td.is-canhbao { color: #d8363b; font-weight: 700; }
+.slot-sheets td.is-thieu, .slot-sheets td.is-trong, .slot-sheets td.is-nguoidung { opacity: 0.5; }
+.slot-sheets tr.is-off { opacity: 0.45; }
+.slot-sheets-why { white-space: normal !important; min-width: 260px; opacity: 0.8; }
+.slot-sheets .link-button { background: none; border: 0; color: var(--tint); cursor: pointer; padding: 0; font: inherit; }
+
+.code-problem { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--yellow) 16%, transparent); font-size: 12.5px; }
+.code-problem p { margin: 0; flex: 1 1 360px; }
+.spec-dup { margin: 0; padding: 8px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, #9c0006 18%, transparent); font-size: 12.5px; }
+.sync-offer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 0; font-size: 12.5px; }
+
+/* Zoom + sơ đồ thu nhỏ của bàn nối (1.1.3). */
+.slot-stage { display: grid; gap: 8px; min-width: 0; }
+.slot-zoombar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.slot-zoombar small { opacity: 0.6; }
+.slot-zoom-value { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.slot-zoom { position: relative; overflow: hidden; min-width: 0; }
+.slot-side { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.slot-minimap { background: var(--surface); border: 1px solid var(--separator); border-radius: var(--radius); padding: 8px 10px; font-size: 12px; }
+.slot-minimap header { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+.slot-minimap header strong { display: inline-flex; gap: 5px; align-items: center; }
+.slot-minimap header small { opacity: 0.65; flex: 1; }
+.slot-minimap svg { display: block; }
+.mm-wire { fill: none; stroke: color-mix(in srgb, var(--green) 70%, transparent); stroke-width: 1.2; opacity: 0.6; }
+.mm-wire.is-canhbao { stroke: #e0454b; }
+.mm-wire.is-thieu, .mm-wire.is-trong { stroke: var(--separator); }
+.mm-wire.is-lit { opacity: 1; stroke-width: 2.2; }
+.mm-node { cursor: pointer; }
+.mm-node text { font-size: 8.5px; fill: var(--label); opacity: 0.8; font-family: var(--font); }
+.mm-node circle { fill: var(--tint); }
+.mm-node.is-slot circle { fill: color-mix(in srgb, var(--green) 80%, transparent); }
+.mm-node.is-slot.is-canhbao circle { fill: #e0454b; }
+.mm-node.is-idle circle { fill: var(--separator); }
+.mm-node.is-idle text { opacity: 0.45; }
+.mm-node.is-active text, .mm-node.is-lit text { opacity: 1; font-weight: 700; fill: var(--tint); }
+.mm-node:hover text { opacity: 1; }
+
+/* Trạng thái xuất (1.1.3). */
+.export-status { display: grid; gap: 8px; padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius); border: 1px solid var(--separator); background: var(--surface); font-size: 12.5px; }
+.export-status.is-on { border-color: color-mix(in srgb, var(--tint) 55%, transparent); }
+.export-status header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.export-status-switch { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+.export-status-col { display: inline-flex; gap: 6px; align-items: center; min-width: 0; }
+.export-status-col select { background: var(--fill); color: var(--label); border: 1px solid var(--separator); border-radius: var(--radius-sm); padding: 5px 8px; font: inherit; font-size: 12px; max-width: 420px; }
+.export-status-sum { margin-left: auto; font-variant-numeric: tabular-nums; }
+.export-status-values { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.export-status-values label { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--fill); cursor: pointer; }
+.export-status-values label.is-picked { background: color-mix(in srgb, var(--tint) 22%, transparent); }
+.export-status-values label.is-idle { opacity: 0.6; cursor: default; }
+.export-status-values label b { font-variant-numeric: tabular-nums; opacity: 0.8; }
+.export-status-actions { display: inline-flex; gap: 10px; margin-left: 4px; }
+.export-status .link-button { background: none; border: 0; color: var(--tint); cursor: pointer; padding: 0; font: inherit; }
+.slot-sheets tr.is-filtered { opacity: 0.4; }
+.slot-sheets-status { font-weight: 600; }
+
+/* Nguồn của ô nhận giá trị khi form master không còn ô vàng (1.1.4). */
+.slot-source-note { margin: 6px 0 4px !important; padding: 8px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--yellow) 16%, transparent); color: var(--label) !important; max-width: none !important; }
+
+/* Ô này là trường nào — người dùng chốt, máy nghe theo (1.3.14). */
+.slot-field-pick {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--label-2);
+}
+
+.slot-field-pick select { width: 100%; }
+.slot-field-pick .link-button { justify-self: start; font-size: 11.5px; }
+
+/* Ô form máy chưa hiểu nghĩa: chỗ form lệch so với form master. */
+.slot-unknown {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 159, 10, 0.32);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 159, 10, 0.09);
+}
+
+.slot-unknown strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #ff9f0a;
+}
+
+.slot-unknown p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--label-2);
+}
+
+.slot-unknown-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Lấy một phần của trường (user 23/11) */
+.slot-pick { display: grid; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.12); }
+.slot-pick-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.slot-pick-row button {
+  display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 8px; border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: inherit; font-size: 11px; cursor: pointer;
+}
+.slot-pick-row button em { font-style: normal; opacity: 0.55; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-pick-row button.is-on { border-color: #ff7a1a; background: rgba(255, 122, 26, 0.18); }
+.slot-pick-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
+.slot-pick-warn { color: #ffd60a; }
+.slot-parts li.is-dup > span { opacity: 0.55; text-decoration: line-through; }
+.slot-pick-add { list-style: none; }
+
+/* Lọc "Xem thử mã" (user 23/11) */
+.slot-step { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.slot-step button { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.slot-step button:disabled { opacity: 0.35; cursor: default; }
+.slot-find { width: 150px; height: 28px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; background: rgba(255, 255, 255, 0.04); color: inherit; font-size: 12px; }
+.slot-paper-bar select.slot-scope { max-width: 220px; }
+.slot-dist-pick { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.slot-dist-pick:hover { border-color: rgba(255, 255, 255, 0.18); }
+.slot-dist-pick.is-on { border-color: #ff7a1a; background: rgba(255, 122, 26, 0.14); }

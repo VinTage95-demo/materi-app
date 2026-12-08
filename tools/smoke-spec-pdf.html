@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<script type="module">
+  const params = new URLSearchParams(location.search);
+  const project = params.get('project');
+  const spec = params.get('spec');
+  const codes = (params.get('codes') || '').split(',').map((code) => code.trim()).filter(Boolean);
+  const done = (payload) => console.log('SMOKE:' + JSON.stringify(payload));
+
+  try {
+    const mod = await import('/src/specPdf.js');
+    const url = `/api/file?project=${encodeURIComponent(project)}&kind=spec&name=${encodeURIComponent(spec)}`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`fetch spec ${response.status}`);
+    const data = await response.arrayBuffer();
+    const result = await mod.cropSpecByCode(data, { codes, scale: 1 });
+    mod.releaseCrops(result);
+    done({ ok: true, pages: result.pages, found: Object.keys(result.crops), missing: result.missing });
+  } catch (error) {
+    done({ ok: false, error: error.message || String(error), stack: error.stack || '' });
+  }
+</script>

@@ -1,0 +1,66 @@
+node_modules/
+dist/
+release/
+.vite/
+*.log
+
+# Ảnh chụp màn hình và profile Chrome headless từ các phiên QA — rác, không phải mã nguồn.
+output/
+
+# Bản chụp trước mỗi lần ghi store. Git đã là lịch sử; giữ cả hai sẽ trùng lặp.
+data/.backups/
+
+# Cache thumbnail của Windows, hay lọt vào khi chọn cả thư mục.
+Thumbs.db
+
+# Hồ sơ người dùng nạp vào: tài liệu khách hàng, tầng ③ — không bao giờ nằm
+# trong repo. Che cả thư mục, không che từng loại con: ba luật cũ (__*/, pmtk/,
+# images/) chỉ che bản xuất tạm, ảnh PMTK phái sinh và ảnh dán vào ô, nên
+# tracking/ form/ spec/ vẫn lọt — và đã lọt thật: 159 đường dẫn, 99,1 MB hồ sơ
+# khách hàng nằm trong lịch sử từ 24/08 tới khi viết lại ngày 24/10/2026.
+# Dữ liệu ở đây dựng lại được từ chính tệp người dùng nạp vào, nên không mất gì.
+data/uploads/
+
+# Store của app: ở chế độ dev, `projectDataRoot()` trả về gốc repo và plugin
+# `/api/store/*` của vite ghi thẳng vào đây — nên đây là **dữ liệu làm việc
+# thật**, không phải fixture. Giữ chúng ngoài git để một phiên dev không lặng lẽ
+# đẩy dữ liệu dự án vào commit. Thiếu file thì app tự tạo store rỗng
+# (`server.mjs`: `emptyStore`), nên không mất gì.
+#
+# Một luật cho cả lớp, không liệt kê từng tệp: `STORES` trong `desktop/server.mjs`
+# khai bốn kho (projects, fix-notes, mapping-presets, eval-templates), và kho thứ
+# năm thêm sau cũng phải được che sẵn. Liệt kê tay thì đã bỏ sót thật: lần trước
+# chỉ che hai, để `mapping-presets` còn trong chỉ mục và `eval-templates` không
+# được che — mà `saveStore('eval-templates', …)` tạo tệp ngay lần lưu đầu tiên.
+data/timat-*.json
+
+# --- Electron / đóng gói ---
+# Bản cài và gói phát hành build ra (electron-builder, tools/dong-goi.mjs).
+# Bản cài phát hành qua thư mục cập nhật, không qua git.
+out/
+*.exe
+*.msi
+*.blockmap
+*.nupkg
+*.dmg
+*.AppImage
+builder-debug.yml
+builder-effective-config.yaml
+
+# --- Bí mật và cấu hình máy riêng ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.claude/settings.local.json
+
+# --- Rác máy / công cụ ---
+tmp/
+coverage/
+.DS_Store
+desktop.ini
+.vscode/
+.idea/

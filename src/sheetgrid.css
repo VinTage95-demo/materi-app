@@ -1,0 +1,348 @@
+/*
+ * Luoi bang tinh, dung chung cho ca hai app.
+ *
+ * Truoc day khoi nay nam trong `styles.css` cua app chinh. Ban mapping can dung
+ * lai dung luoi ay — chieu rong cot theo file, o gop, anh trong o, sua tai cho —
+ * nen no duoc tach ra day. Nhan ban sang mot file thu hai la cach chac chan de
+ * hai ben troi khoi nhau sau vai lan sua.
+ */
+
+
+
+.cell-tools,
+.cell-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cell-edit-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.cell-edit-panel textarea {
+  width: 100%;
+  min-width: 220px;
+  resize: vertical;
+}
+
+.grid-wrap {
+  max-height: 60vh;
+  margin-top: 10px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  overflow: auto;
+}
+
+.sheet-grid {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+.sheet-grid th,
+.sheet-grid td {
+  max-width: none;
+  padding: 0;
+  border-right: 1px solid var(--separator);
+  border-bottom: 1px solid var(--separator);
+  white-space: normal;
+  vertical-align: top;
+}
+
+/* Column headers: Excel letters plus the field each column feeds. */
+.sheet-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  /* Width comes from <colgroup>, which carries the file's own column widths. */
+  padding: 5px 8px;
+  background: var(--surface-3);
+  text-align: center;
+}
+
+.sheet-grid thead th.corner {
+  left: 0;
+  z-index: 4;
+  width: 46px;
+  min-width: 46px;
+}
+
+.col-head .letter {
+  display: block;
+  color: var(--label-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.col-head .field-tag {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--label);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.col-head.common { box-shadow: inset 0 -3px 0 rgba(255, 159, 10, 0.85); }
+.col-head.contract { box-shadow: inset 0 -3px 0 rgba(255, 69, 58, 0.8); }
+.col-head.proposal { box-shadow: inset 0 -3px 0 rgba(48, 209, 88, 0.75); }
+/* Khối "Khác" (L:O) — tím, để không lẫn với xanh dương của trạng thái đã đồng bộ. */
+.col-head.review { box-shadow: inset 0 -3px 0 rgba(191, 90, 242, 0.8); }
+
+/* Row numbers, frozen at the left like Excel. */
+.sheet-grid .row-head {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 46px;
+  min-width: 46px;
+  padding: 5px 6px;
+  background: var(--surface-3);
+  color: var(--label-3);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sheet-grid .cell {
+  padding: 5px 8px;
+  color: var(--label);
+  line-height: 1.4;
+}
+
+.sheet-grid .cell.common { background: rgba(255, 159, 10, 0.06); }
+.sheet-grid .cell.contract { background: rgba(255, 69, 58, 0.06); }
+.sheet-grid .cell.proposal { background: rgba(48, 209, 88, 0.05); }
+.sheet-grid .cell.review { background: rgba(191, 90, 242, 0.06); }
+
+/*
+ * Ô hiện **đủ** nội dung như Excel (user 13/09): trước đây cắt ở dòng thứ 5,
+ * nên ô 7 mã chỉ thấy tới "SC-PT-01…" dù dòng còn chỗ.
+ */
+.cell-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sheet-grid td.cell.has-long-text .cell-text {
+  max-height: 9.5em;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.sheet-grid tr.is-selected td.cell.has-long-text .cell-text,
+.sheet-grid td.cell.has-long-text.is-synced-cell .cell-text {
+  max-height: 16em;
+}
+
+.sheet-grid tr.is-banner td {
+  background: rgba(255, 122, 26, 0.13);
+  color: var(--label);
+  font-weight: 600;
+}
+
+/*
+ * Dòng tiêu đề của sheet dính ở trên và phải **đục**.
+ *
+ * Nền ở đây trước bị chính vệt màu vùng của ô đè lên — cùng độ ưu tiên, khai
+ * báo sau thắng — nên tiêu đề còn lại một lớp màu 6%, và mọi dòng dữ liệu cuộn
+ * qua đều đọc xuyên qua nó: "Manufacturer" chồng lên "Ms. Trang 0934931637".
+ * Thêm một bộ chọn thuộc tính là đủ để nền của dòng tiêu đề thắng lại, mà
+ * không phải dùng !important.
+ */
+.sheet-grid tr.is-header td,
+.sheet-grid tr.is-header td[class] {
+  position: sticky;
+  top: 44px;
+  z-index: 1;
+  background: var(--surface-3);
+  font-weight: 700;
+}
+
+.sheet-grid tr.is-material {
+  cursor: pointer;
+}
+
+.sheet-grid tr.is-material:hover td {
+  background: var(--fill);
+}
+
+.sheet-grid tr.is-selected td {
+  background: rgba(255, 122, 26, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.5);
+}
+
+/* ---------- Spreadsheet interactions ---------- */
+
+.sheet-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.sheet-grid .row-head {
+  cursor: pointer;
+}
+
+.sheet-grid td.cell {
+  position: relative;
+  cursor: cell;
+}
+
+.sheet-grid td.cell.edited {
+  background: rgba(255, 214, 10, 0.14);
+  box-shadow: inset 2px 0 0 var(--yellow);
+}
+
+.sheet-grid td.cell.spec-sync {
+  background: rgba(255, 69, 58, 0.16);
+  color: #ff9d95;
+  box-shadow: inset 2px 0 0 var(--red), inset 0 0 0 1px rgba(255, 69, 58, 0.25);
+}
+
+.sheet-grid td.cell.spec-sync .cell-text {
+  color: #ffb4ad;
+}
+
+.cell-reset {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: rgba(255, 214, 10, 0.3);
+  color: #f2d675;
+  opacity: 0;
+}
+
+.sheet-grid td.cell.edited:hover .cell-reset {
+  opacity: 1;
+}
+
+/* ---------- Sheet tabs ---------- */
+
+.sheet-tabs {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px 0;
+  border-top: 1px solid var(--separator);
+  overflow-x: auto;
+}
+
+.sheet-tab {
+  flex-shrink: 0;
+  padding: 6px 15px;
+  border-radius: 0 0 9px 9px;
+  background: var(--surface-2);
+  color: var(--label-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sheet-tab:hover {
+  background: var(--surface-3);
+}
+
+.sheet-tab.active {
+  background: var(--surface-3);
+  color: var(--label);
+  font-weight: 600;
+  box-shadow: inset 0 3px 0 var(--tint);
+}
+
+.sheet-tabs-hint {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--label-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+/*
+ * Chuyen dong cua luoi.
+ *
+ * Trong `styles.css` hai hieu ung nay nam chung mot rule voi nhieu selector
+ * khac cua app chinh, nen khong tach ra duoc ma khong lam hong nhung selector
+ * ay. Chep rieng phan cua luoi sang day de ban mapping co cung cam giac.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-tab { transition: background 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease, transform 0.16s ease; }
+  .sheet-tab.active { transition: background 0.14s cubic-bezier(0.32, 0.72, 0, 1), color 0.14s ease; }
+  .sheet-grid tr.is-selected td { transition: background 0.18s ease, box-shadow 0.18s ease; }
+}
+
+/*
+ * Vung dang chon.
+ *
+ * Nen xanh nhat cho ca vung, vien dam cho o neo — du de thay minh dang cam gi
+ * ma khong lan at mau vung cua cot.
+ */
+.sheet-grid td.cell.in-range { background: rgba(10, 132, 255, 0.16); }
+.sheet-grid td.cell.range-anchor { box-shadow: inset 0 0 0 2px rgba(10, 132, 255, 0.9); }
+.grid-wrap:focus { outline: none; }
+.grid-wrap:focus-visible { outline: 2px solid rgba(255, 122, 26, 0.6); outline-offset: -2px; }
+
+/*
+ * O da dong bo tu Tracking PMTK: xanh duong.
+ *
+ * Mau nay chi noi mot dieu - gia tri dang hien la ban moi nhat, khong phai ban
+ * goc trong file. Vien trai dam de nhan ra ngay ca khi luot nhanh qua bang.
+ */
+.sheet-grid td.cell.is-synced-cell {
+  background: rgba(10, 132, 255, 0.14);
+  box-shadow: inset 3px 0 0 #0a84ff;
+}
+.sheet-grid td.cell.is-synced-cell .cell-text { color: #cfe6ff; }
+
+/* ---------- Thao tac dong va o gop ---------- */
+
+.grid-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  /* Lề trên nằm ở `.grid-bar` — hàng chứa cả ô phóng to. */
+}
+.grid-tools button {
+  padding: 5px 11px;
+  border: 1px solid var(--separator);
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--label-2);
+  font-size: 11.5px;
+}
+.grid-tools button:hover:not(:disabled) { background: var(--surface-2); color: var(--label); }
+.grid-tools button:disabled { opacity: 0.4; cursor: default; }
+.grid-tools-sep { width: 1px; height: 18px; background: var(--separator); }
+.grid-tools-hint { color: var(--label-3); font-size: 11.5px; }
+
+/*
+ * Dong phuong an: tim nhat, co vach trai rieng.
+ *
+ * File goc khong he co dong nay, nen no phai nhin ra ngay la dong sinh them -
+ * de lan voi dong that thi nguoi doc se di tim no trong Excel va khong thay.
+ */
+.sheet-grid tr.is-variant-row td {
+  background: rgba(191, 90, 242, 0.09);
+}
+.sheet-grid tr.is-variant-row td:first-of-type { box-shadow: inset 3px 0 0 #bf5af2; }
+.sheet-grid tr.is-variant-row .row-head { color: #d9a8f5; font-style: italic; }
+
+.sheet-grid tr.is-inserted-row td { background: rgba(255, 214, 10, 0.07); }
+.sheet-grid tr.is-inserted-row .row-head { color: #f2d675; }
+
+.sheet-grid tr.is-row-picked .row-head { background: var(--tint); color: #fff; }
+.sheet-grid tr.is-row-picked td { background: rgba(255, 149, 0, 0.08); }

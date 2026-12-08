@@ -1,0 +1,101 @@
+{
+  "name": "ti-mat",
+  "version": "2.0.04",
+  "private": true,
+  "description": "Ti-MAT - Ho so de trinh vat lieu",
+  "main": "desktop/main.mjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "desktop": "npm.cmd run build && electron .",
+    "dist:win": "node tools/dong-goi.mjs",
+    "handoff": "node tools/handoff.mjs",
+    "build:d": "node tools/dong-goi.mjs --build"
+  },
+  "build": {
+    "appId": "vn.ti.mat",
+    "productName": "Ti-MAT",
+    "icon": "build-assets/timat.ico",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "build-assets/**/*",
+      "desktop/**/*",
+      "public/timat-icon.svg",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist",
+        "to": "app-dist"
+      },
+      {
+        "from": "updates",
+        "to": "updates",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "ocr-data",
+        "to": "ocr-data"
+      }
+    ],
+    "nsis": {
+      "installerIcon": "build-assets/timat.ico",
+      "uninstallerIcon": "build-assets/timat.ico",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ti-MAT"
+    },
+    "asarUnpack": [
+      "node_modules/tesseract.js/**/*",
+      "node_modules/bmp-js/**/*",
+      "node_modules/idb-keyval/**/*",
+      "node_modules/is-url/**/*",
+      "node_modules/node-fetch/**/*",
+      "node_modules/whatwg-url/**/*",
+      "node_modules/tr46/**/*",
+      "node_modules/webidl-conversions/**/*",
+      "node_modules/regenerator-runtime/**/*",
+      "node_modules/tesseract.js-core/**/*",
+      "node_modules/wasm-feature-detect/**/*",
+      "node_modules/zlibjs/**/*",
+      "desktop/*.py"
+    ]
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "@xyflow/react": "^12.11.5",
+    "bmp-js": "^0.1.0",
+    "idb-keyval": "^6.3.0",
+    "is-url": "^1.2.4",
+    "jszip": "^3.10.1",
+    "lucide-react": "latest",
+    "node-fetch": "^2.7.0",
+    "pdfjs-dist": "^6.3.289",
+    "react": "latest",
+    "react-dom": "latest",
+    "regenerator-runtime": "^0.13.11",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0",
+    "tr46": "^0.0.3",
+    "vite": "latest",
+    "wasm-feature-detect": "^1.9.0",
+    "webidl-conversions": "^3.0.1",
+    "whatwg-url": "^5.0.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zlibjs": "^0.3.1",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "electron": "^38.2.1",
+    "electron-builder": "^26.0.12",
+    "typescript": "latest"
+  }
+}

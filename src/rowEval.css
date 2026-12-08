@@ -1,0 +1,41 @@
+/* Đánh giá theo từng dòng MAT (1.2.0). Dùng token của styles.css. */
+.row-eval { display: grid; gap: 10px; padding: 12px 14px; margin-bottom: 14px; border: 1px solid var(--separator); border-radius: var(--radius); background: var(--surface); font-size: 12.5px; }
+.row-eval-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.row-eval-head h3 { margin: 0 0 4px; font-size: 15px; }
+.row-eval-muted { margin: 0; max-width: 90ch; color: color-mix(in srgb, var(--label) 64%, transparent); font-size: 12px; }
+.row-eval-mode { display: flex; gap: 12px; }
+.row-eval-mode label { display: inline-flex; gap: 5px; align-items: center; }
+.row-eval-stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row-eval-stats > span { padding: 3px 10px; border-radius: 999px; background: var(--fill); font-variant-numeric: tabular-nums; }
+.row-eval-stats .is-ok { background: color-mix(in srgb, var(--green) 18%, transparent); }
+.row-eval-stats .is-warn { background: color-mix(in srgb, #9c0006 26%, transparent); }
+.row-eval-groups { display: grid; gap: 8px; }
+.row-eval-group { border: 1px solid var(--separator); border-radius: var(--radius-sm); padding: 8px 10px; display: grid; gap: 6px; }
+.row-eval-group.is-supplierChange { border-color: color-mix(in srgb, var(--tint) 55%, transparent); }
+.row-eval-group.is-done { opacity: 0.7; }
+.row-eval-group header { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+.row-eval-toggle { display: inline-flex; gap: 6px; align-items: center; background: none; border: 0; color: var(--label); cursor: pointer; font: inherit; padding: 0; text-align: left; }
+.row-eval-count { font-variant-numeric: tabular-nums; display: inline-flex; gap: 4px; align-items: center; }
+.row-eval-count b { color: #e0454b; }
+.row-eval-why { margin: 0; opacity: 0.75; }
+.row-eval-batch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row-eval-batch select, .row-eval-item-actions select, .row-eval-template input, .row-eval-template textarea, .row-eval-custom {
+  background: var(--fill); color: var(--label); border: 1px solid var(--separator); border-radius: var(--radius-sm); padding: 5px 8px; font: inherit; font-size: 12px;
+}
+.row-eval-custom { width: 100%; box-sizing: border-box; }
+.row-eval-preview { margin: 0; padding: 6px 10px; border-radius: 6px; background: var(--fill); white-space: pre-wrap; font: inherit; font-size: 12px; }
+.row-eval-table { overflow: auto; max-height: 420px; }
+.row-eval-table table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.row-eval-table th, .row-eval-table td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--separator); }
+.row-eval-table td small { display: block; opacity: 0.7; }
+.row-eval-state { font-weight: 600; }
+.row-eval-state.is-confirmed { color: var(--green); }
+.row-eval-state.is-pending, .row-eval-state.is-open, .row-eval-state.is-stale { color: #e0454b; }
+.row-eval-templates { display: grid; gap: 8px; padding: 8px; border-radius: var(--radius-sm); background: var(--fill); }
+.row-eval-template { display: grid; grid-template-columns: minmax(160px, 220px) 1fr auto; gap: 8px; align-items: start; }
+.row-eval-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.row-eval .link-button { background: none; border: 0; color: var(--tint); cursor: pointer; padding: 0; font: inherit; display: inline-flex; gap: 3px; align-items: center; }
+.row-eval-cell { margin-top: 6px; padding: 4px 8px; border-radius: 6px; background: var(--fill); font-size: 12px; white-space: pre-wrap; }
+.row-eval-cell.is-pending, .row-eval-cell.is-open, .row-eval-cell.is-stale { color: #e0454b; font-weight: 600; }
+.row-eval-cell b { font-weight: 600; opacity: 0.75; }
+.row-eval-batch > button, .row-eval-batch > select { flex: none; white-space: nowrap; position: relative; z-index: 1; }
