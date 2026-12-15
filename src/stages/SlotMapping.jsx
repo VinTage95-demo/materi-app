@@ -449,7 +449,9 @@ export default function SlotMapping({
           )}
           {layout.source === 'pptx' && (
             <p className="slot-source-note">
-              Form PowerPoint: {layout.slots.length} shape chữ trên slide là {layout.slots.length} ô nhận giá trị, theo thứ tự hiển thị
+              Form PowerPoint: {layout.inferred
+                ? `slide trống nên Ti-MAT suy ${layout.slots.length} ô nhận giá trị từ nhãn còn trống trên slide master (khung chữ dựng khi xuất, form gốc không đổi)`
+                : `${layout.slots.length} shape chữ trên slide là ${layout.slots.length} ô nhận giá trị, theo thứ tự hiển thị`}
               ({layout.slots.map((s) => `${s.order}. ${s.cell} → ${s.field ? s.title.split(' / ')[0] : '?'}`).join(' · ')}).
               Trường của mỗi shape lấy theo nhãn in trên slide master gần nó; đặt tên shape (Selection Pane) theo tên trường cũng được.
               Cùng đơn công thức với form RFA Excel. Mỗi mã một slide; chữ dài thì thu cỡ cho vừa khung, không sang trang.

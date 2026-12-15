@@ -47,6 +47,28 @@ const k = layout.slots.find((s) => s.field === 'series')?.labelKey;
 const over = await readPptxSlotLayout(buf.slice(0), { [k]: 'note' });
 ok(over.slots.find((s) => s.labelKey === k)?.field === 'note', 'chỉ định trường theo nhãn thắng máy đoán');
 
+/* ------------------------------------------------ slide trống: suy ô từ nhãn master */
+if (FORM.endsWith('rfa-mau.pptx')) {
+  const z = await JSZip.loadAsync(buf.slice(0));
+  const sx = await z.file('ppt/slides/slide1.xml').async('string');
+  z.file('ppt/slides/slide1.xml', sx.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, ''));
+  const empty = await z.generateAsync({ type: 'arraybuffer' });
+  const inf = await readPptxSlotLayout(empty.slice(0));
+  const fields = inf.slots.map((s) => s.field);
+  ok(inf.inferred, 'slide trống: suy ô từ master');
+  ['materialCode', 'loaiCode', 'supplier', 'series', 'applyArea', 'manufacturer', 'size'].forEach((f) => ok(fields.includes(f), `suy được ô ${f}`));
+  ok(!fields.includes('compliance'), 'không suy ô cho nhãn đã có chữ in sẵn ("Compliant")');
+  ok(!fields.includes('submittalNo'), 'không suy ô cho nhãn đã có giá trị sau dấu ":" (số hồ sơ)');
+  /* Vị trí suy ra phải khớp shape người dùng tự đặt trên cùng master (sai lệch < 4 pt). */
+  for (const f of ['loaiCode', 'supplier', 'series', 'size', 'manufacturer']) {
+    const a = inf.slots.find((s) => s.field === f); const b = layout.slots.find((s) => s.field === f);
+    ok(Math.abs(a.box.y - b.box.y) < 4 * 12700, `ô ${f} suy ra cùng hàng với shape mẫu`, `${a.box.y} / ${b.box.y}`);
+  }
+  const r = await buildSlotPptx(empty.slice(0), { records: [{ code: 'X-01', sourceRow: 1, cells: [], location: 'Lobby', proposal: { supplierFields: { brand: 'ACME' }, fields: {} } }], layout: inf });
+  const sl = await (await JSZip.loadAsync(await r.blob.arrayBuffer())).file('ppt/slides/slide1.xml').async('string');
+  ok(sl.includes('>X-01<') && sl.includes('>ACME<'), 'slide trống: xuất dựng khung chữ và đổ đúng chữ');
+}
+
 /* ------------------------------------------------ đo chữ */
 const one = fitText(['Matris 13-Linea-620Giallo'], { width: 265, height: 12.2 }, { typeface: 'Times New Roman', size: 10 });
 ok(one.size === 10 && one.lines.length === 1, 'chữ ngắn giữ cỡ gốc, một dòng');

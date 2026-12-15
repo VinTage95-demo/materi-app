@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import { fold } from './fieldParse.js';
 import { SLOT_FIELDS, nameSlots, evaluateSlot, recipeFor, specRowsFor } from './slotForm.js';
-import { fitText, EMU_PER_PT } from './textFit.js';
+import { fitText, textWidth, EMU_PER_PT } from './textFit.js';
 
 /*
  * Form RFA dạng PowerPoint (.pptx).
@@ -123,7 +123,8 @@ function layoutParagraphs(txBody, box, inset, anchor, theme, defaultSize = 18) {
     const text = runs.map((r) => kid(r, 'a:t')?.textContent || '').join('');
     const firstRPr = runs.length ? kid(runs[0], 'a:rPr') : kid(p, 'a:endParaRPr');
     const font = fontOfRunNode(firstRPr, theme, defaultSize);
-    const sizes = [...runs.map((r) => kid(r, 'a:rPr')), kid(p, 'a:endParaRPr')].filter(Boolean).map((n) => num(attrOf(n, 'sz'), 0) / 100).filter(Boolean);
+    /* Chiều cao dòng theo chữ thật của đoạn; dấu kết đoạn chỉ tính khi đoạn trống. */
+    const sizes = (runs.length ? runs.map((r) => kid(r, 'a:rPr')) : [kid(p, 'a:endParaRPr')]).filter(Boolean).map((n) => num(attrOf(n, 'sz'), 0) / 100).filter(Boolean);
     const size = sizes.length ? Math.max(...sizes) : font.size;
     const pPr = kid(p, 'a:pPr');
     const pts = (node) => {
@@ -135,10 +136,36 @@ function layoutParagraphs(txBody, box, inset, anchor, theme, defaultSize = 18) {
     };
     const lnPct = kid(kid(pPr, 'a:lnSpc'), 'a:spcPct');
     const lineH = size * 1.2 * (lnPct ? num(attrOf(lnPct, 'val'), 100000) / 100000 : 1);
-    /* Không đo bề ngang ở đây: nhãn của form gần như luôn một dòng. */
+    /* Bề ngang phần nhãn (tới dấu ":" cuối), đo theo font từng run — để đặt khung giá trị ngay sau nhãn. */
+    let labelWidth = 0;
+    const cut = text.lastIndexOf(':');
+    if (cut >= 0) {
+      let left = cut + 1;
+      for (const r of runs) {
+        const t = kid(r, 'a:t')?.textContent || '';
+        const part = t.slice(0, Math.max(0, left));
+        left -= t.length;
+        if (part) labelWidth += textWidth(part, fontOfRunNode(kid(r, 'a:rPr'), theme, size));
+        if (left <= 0) break;
+      }
+    }
     const height = pts(kid(pPr, 'a:spcBef')) + lineH + pts(kid(pPr, 'a:spcAft'));
-    return { text, height: height * EMU_PER_PT, spcBef: pts(kid(pPr, 'a:spcBef')) * EMU_PER_PT, lineH: lineH * EMU_PER_PT };
+    return {
+      text, height: height * EMU_PER_PT, spcBef: pts(kid(pPr, 'a:spcBef')) * EMU_PER_PT, spcAft: pts(kid(pPr, 'a:spcAft')) * EMU_PER_PT, lineH: lineH * EMU_PER_PT,
+      labelWidth: labelWidth * EMU_PER_PT, marL: num(attrOf(pPr, 'marL'), 0), font: { ...font, size }, firstRPr,
+    };
   });
+  /*
+   * PowerPoint không cộng "khoảng trước" của đoạn đầu và "khoảng sau" của đoạn
+   * cuối trong một khung chữ (đo trên form RFA: bỏ hai khoảng này thì vị trí
+   * nhãn khớp shape mẫu trong vòng 0,5 pt, và chiều cao bảng khớp khung bảng).
+   */
+  if (paras.length) {
+    paras[0].height -= paras[0].spcBef;
+    paras[0].spcBef = 0;
+    const last = paras[paras.length - 1];
+    last.height -= last.spcAft;
+  }
   const total = paras.reduce((a, p) => a + p.height, 0);
   const inner = box.cy - inset.t - inset.b;
   let y = box.y + inset.t + (anchor === 'ctr' ? Math.max(0, (inner - total) / 2) : anchor === 'b' ? Math.max(0, inner - total) : 0);
@@ -146,7 +173,10 @@ function layoutParagraphs(txBody, box, inset, anchor, theme, defaultSize = 18) {
     const top = y;
     y += p.height;
     const lineTop = top + p.spcBef;
-    return { text: p.text, top: lineTop, bottom: lineTop + p.lineH, center: lineTop + p.lineH / 2, end: y };
+    return {
+      text: p.text, top: lineTop, bottom: lineTop + p.lineH, center: lineTop + p.lineH / 2, end: y,
+      left: box.x + inset.l + p.marL, right: box.x + box.cx - inset.r, labelEnd: box.x + inset.l + p.marL + p.labelWidth, font: p.font, rPr: p.firstRPr,
+    };
   });
 }
 
@@ -207,6 +237,20 @@ function staticBoxes(xml, theme) {
           });
           return h;
         });
+        /*
+         * Khung bảng (`p:xfrm` cy) là chiều cao PowerPoint đã vẽ thật. Phần nới
+         * ước lượng không được vượt nó: chia phần dư thật cho các dòng theo tỉ
+         * lệ phần nới, để sai số đo không đẩy các nhãn phía dưới lệch xuống.
+         */
+        const stored = rows.map((tr) => num(attrOf(tr, 'h')));
+        const frameCy = num(attrOf(ext, 'cy'));
+        const grow = rowH.map((h, k) => h - stored[k]);
+        const growSum = grow.reduce((a, b) => a + b, 0);
+        const room = frameCy - stored.reduce((a, b) => a + b, 0);
+        if (frameCy && growSum > 0 && room >= 0 && growSum > room) {
+          const k = room / growSum;
+          rowH.forEach((h, r) => { rowH[r] = stored[r] + grow[r] * k; });
+        }
         const rowY = rowH.reduce((acc, h) => [...acc, acc[acc.length - 1] + h], [y0]);
         rows.forEach((tr, ri) => {
           cellsOf(tr).forEach(({ tc, ci, pr, tx }) => {
@@ -240,6 +284,64 @@ function fieldFromName(...names) {
     if (key) return key;
   }
   return null;
+}
+
+const ORANGE = '<a:solidFill><a:schemeClr val="accent2"><a:lumMod val="75000"/></a:schemeClr></a:solidFill>';
+const blankText = (t) => !String(t || '').replace(/[\s\u00a0]/g, '');
+
+/**
+ * Suy ô nhận giá trị từ nhãn của master khi slide trống.
+ *
+ * Nhận một nhãn khi: kết thúc bằng ":" và sau dấu ":" chưa có chữ; khớp một
+ * trường RFA đã biết; đoạn kế tiếp trong cùng ô không phải chữ giá trị in sẵn
+ * ("Kính gửi/To:" ↵ tên công ty); và không có shape chữ cố định của master
+ * nằm ngay bên phải trên cùng dòng (chữ "Compliant" in sẵn). Đoạn kế tiếp
+ * trống (MÃ VẬT LIỆU ↵ ␣, Vị trí sử dụng ↵ ␣) thì giá trị nằm ở dòng dưới.
+ */
+function inferSlots(boxes, theme) {
+  const out = [];
+  let nextId = 9001;
+  boxes.forEach((b) => {
+    b.paras.forEach((p, pi) => {
+      if (!isLabel(p.text)) return;
+      const after = p.text.slice(p.text.lastIndexOf(':') + 1);
+      if (!blankText(after)) return;
+      const label = labelPart(p.text);
+      const field = SLOT_FIELDS.find((f) => f.match.some((m) => fold(label).includes(m)));
+      if (!field) return;
+      const next = b.paras[pi + 1];
+      if (next && !blankText(next.text) && !isLabel(next.text)) return;
+      const printed = boxes.some((o) => o.kind === 'shape' && o !== b && o.paras.some((q) => !isLabel(q.text) && !blankText(q.text))
+        && o.box.x + 91440 >= p.labelEnd - 6 * EMU_PER_PT && o.box.x < p.right
+        && Math.abs((o.paras[0]?.center ?? o.box.y) - p.center) <= 10 * EMU_PER_PT);
+      if (printed) return;
+      const below = next && blankText(next.text);
+      const code = field.key === 'materialCode';
+      const size = code ? Math.max(13, p.font.size) : p.font.size;
+      const inset = { l: 91440, r: 91440, t: 45720, b: 45720 };
+      const x = below ? p.left - inset.l : p.labelEnd + 2 * EMU_PER_PT - inset.l;
+      /* Giá trị dòng dưới: sát ngay dưới nhãn (khoảng cách đoạn của master là chỗ trống, không phải dòng). */
+      const lineTop = below ? p.bottom : p.top;
+      const box = {
+        x: Math.round(x), y: Math.round(lineTop - inset.t),
+        cx: Math.round(p.right - 2 * EMU_PER_PT + inset.r - x), cy: Math.round(size * 1.2 * EMU_PER_PT + inset.t + inset.b),
+      };
+      const face = p.font.typeface || theme.minor;
+      const rPr = `<a:rPr lang="vi-VN" sz="${Math.round(size * 100)}"${code ? ' b="1"' : ''}>${ORANGE}<a:latin typeface="${esc(face)}"/><a:cs typeface="${esc(face)}"/></a:rPr>`;
+      const id = nextId++;
+      const name = `Ti-MAT ${field.label.split(' / ')[0]}`;
+      out.push({
+        shapeId: String(id), name, descr: '', box, inset,
+        font: { typeface: face, size, bold: code, italic: false }, face: null, sample: '',
+        forced: { box: b, pi },
+        synth: `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${esc(name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>`
+          + `<p:spPr><a:xfrm><a:off x="${box.x}" y="${box.y}"/><a:ext cx="${box.cx}" cy="${box.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>`
+          + `<p:txBody><a:bodyPr wrap="square" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p>${code ? '<a:pPr algn="ctr"/>' : ''}<a:r>${rPr}<a:t> </a:t></a:r></a:p></p:txBody></p:sp>`,
+      });
+    });
+  });
+  /* Thứ tự hiển thị: trên xuống, trái sang. */
+  return out.sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x);
 }
 
 /**
@@ -291,12 +393,22 @@ export async function readPptxSlotLayout(buffer, overrides = {}) {
       sample: kids(tx, 'a:p').map((p) => kids(p, 'a:r').map((r) => kid(r, 'a:t')?.textContent || '').join('')).join('\n'),
     });
   });
-  if (!shapes.length) throw new Error('Slide đầu của form PowerPoint không có shape chữ nào — đặt các shape nội dung động lên slide (nội dung cứng để ở master).');
-
   const boxes = [
     ...staticBoxes(await readText(zip, parts.masterPath || ''), theme),
     ...staticBoxes(await readText(zip, parts.layoutPath || ''), theme),
   ];
+
+  /*
+   * Form chỉ có master, slide trống (user 15/12 nạp "Master RFA.pptx"): Ti-MAT
+   * **suy** ô nhận giá trị từ nhãn trên master, như RFA Excel suy ô khi form
+   * không còn tô vàng. Khung chữ được dựng khi xuất, không ghi vào form gốc.
+   */
+  let inferred = false;
+  if (!shapes.length) {
+    inferSlots(boxes, theme).forEach((sh) => shapes.push(sh));
+    inferred = true;
+  }
+  if (!shapes.length) throw new Error('Slide đầu của form PowerPoint không có shape chữ nào, và master cũng không có nhãn trường RFA nào còn trống (Loại/Code:, Nhà cung cấp:…) — đặt các shape nội dung động lên slide.');
 
   /* Ứng viên nhãn cho từng shape: cùng khung (ô bảng / shape chữ) với dòng đầu của shape. */
   const candidates = shapes.map((s, i) => {
@@ -304,6 +416,10 @@ export async function readPptxSlotLayout(buffer, overrides = {}) {
     const px = s.box.x + s.inset.l;
     const home = boxes.filter((b) => inside(b.box, px, lineMid));
     const list = [];
+    if (s.forced) {
+      const p = s.forced.box.paras[s.forced.pi];
+      return { lineMid, home: [s.forced.box, ...home.filter((b) => b !== s.forced.box)], list: [{ shape: i, label: labelPart(p.text), dist: -1, box: s.forced.box, pi: s.forced.pi, forced: true }] };
+    }
     home.forEach((b) => b.paras.forEach((p, pi) => {
       if (!isLabel(p.text)) return;
       list.push({ shape: i, label: labelPart(p.text), dist: Math.abs(p.center - lineMid), box: b, pi });
@@ -346,7 +462,7 @@ export async function readPptxSlotLayout(buffer, overrides = {}) {
       const cost = lists.reduce((sum, l) => sum + Math.min(...l.map((x) => Math.abs(x.raw - d))), 0);
       if (cost < bestCost - 1) { bestCost = cost; best = d; }
     });
-    lists.flat().forEach((x) => { if (x.p.dist < 1e12) x.p.dist = Math.abs(x.raw - best) + (x.p.fallback ? 1e6 : 0); });
+    lists.flat().forEach((x) => { if (!x.p.forced) x.p.dist = Math.abs(x.raw - best) + (x.p.fallback ? 1e6 : 0); });
   });
 
   /* Mỗi nhãn chỉ cho một shape: ghép theo khoảng cách gần nhất trước. */
@@ -364,7 +480,7 @@ export async function readPptxSlotLayout(buffer, overrides = {}) {
     let cell = s.name || `Shape ${s.shapeId}`;
     if (taken.has(cell)) cell = `${cell} #${s.shapeId}`;
     taken.add(cell);
-    const byName = fieldFromName(s.name, s.descr);
+    const byName = s.synth ? null : fieldFromName(s.name, s.descr);
     const hit = usedShape.get(i) || null;
     const label = byName ? `${byName.label}:` : hit ? hit.label : '';
     /*
@@ -388,8 +504,12 @@ export async function readPptxSlotLayout(buffer, overrides = {}) {
         bottom = Math.min(bottom, own ? p.top - (own.center - lineMid) : p.top);
       });
     });
+    /* Shape khác chặn khi **phần chữ** của hai shape chồng cột (lề trong không tính). */
+    const textSpan = (o) => [o.box.x + o.inset.l, o.box.x + o.box.cx - o.inset.r];
+    const [a0, a1] = textSpan(s);
     shapes.forEach((o, j) => {
-      if (j !== i && overlapX(o.box) && o.box.y > s.box.y + EMU_PER_PT) bottom = Math.min(bottom, o.box.y);
+      const [b0, b1] = textSpan(o);
+      if (j !== i && b0 < a1 && b1 > a0 && o.box.y > s.box.y + EMU_PER_PT) bottom = Math.min(bottom, o.box.y + o.inset.t);
     });
     bottom = Math.max(bottom, s.box.y + s.box.cy);
     /* Bề ngang dùng được: không vượt mép phải của ô bảng chứa shape (shape mẫu hay kéo lố sang cột bên). */
@@ -413,6 +533,9 @@ export async function readPptxSlotLayout(buffer, overrides = {}) {
       face: s.face,
       sample: s.sample,
       labelBy: byName ? 'name' : hit ? 'master' : null,
+      synth: s.synth || null,
+      _labelTop: hit ? hit.box.paras[hit.pi].top : null,
+      _labelEnd: hit ? hit.box.paras[hit.pi].labelEnd : null,
     };
   });
   /* Shape không thấy nhãn: khoá chỉ định theo tên shape, để người dùng gán tay được. */
@@ -422,6 +545,7 @@ export async function readPptxSlotLayout(buffer, overrides = {}) {
   return {
     kind: 'pptx',
     source: 'pptx',
+    inferred,
     sheetName: `Slide 1 (${parts.slides.length} slide trong file)`,
     slideCount: parts.slides.length,
     slots,
@@ -547,6 +671,9 @@ export async function buildSlotPptx(templateBuffer, { records, layout, recipes =
     const ordinal = index + 1;
     const specRows = specRowsFor(record, specByCode);
     let xml = templateXml;
+    /* Ô suy từ master: dựng khung chữ trên slide (form gốc không đổi). */
+    const synth = layout.slots.filter((s) => s.synth && !shapeBlock(xml, s.shapeId)).map((s) => s.synth).join('');
+    if (synth) xml = xml.replace('</p:spTree>', `${synth}</p:spTree>`);
     for (const slot of layout.slots) {
       const block = shapeBlock(xml, slot.shapeId);
       if (!block) continue;
