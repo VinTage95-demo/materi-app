@@ -45,6 +45,7 @@ import { slotLayoutFor, isMatTableForm, compactSlotLayout, recipeFor, USER, form
 import { emptyLearning, learningScorer, teachLine, recordPick, picksFromRecipes, picksFromCanvas, kindLabel } from './learning.js';
 import { setDetailLearning } from './fieldParse.js';
 import { buildSlotWorkbook } from './slotExport.js';
+import { isPptxName, readPptxSlotLayout, buildSlotPptx } from './slotPptx.js';
 import { scanSpecSources, specRowsByCode } from './specScan.js';
 import { codeColumnProblem, guessStatusColumn, recordStatus } from './tracking.js';
 import ExportStatus from './stages/ExportStatus.jsx';
@@ -166,8 +167,8 @@ const sourceKinds = [
      * giờ chạy. Nay một nút, Ti-MAT tự nhận ra mình đang cầm kiểu gì:
      * bảng MAT, tờ bìa RFA, hay mẫu SPEC.
      */
-    hint: 'Form master của dự án (Excel .xlsx). Bảng MAT dùng như cũ; form RFA thì tô vàng ô nhận giá trị; mẫu SPEC nạp thẳng vào đây để đổ ra hồ sơ SPEC.',
-    accept: '.xlsx,.xlsm,.xltx,.xltm',
+    hint: 'Form master của dự án (Excel .xlsx, hoặc PowerPoint .pptx cho RFA). Bảng MAT dùng như cũ; form RFA Excel thì tô vàng ô nhận giá trị; form RFA PowerPoint thì nội dung cứng ở slide master, nội dung động là các shape chữ trên slide; mẫu SPEC nạp thẳng vào đây để đổ ra hồ sơ SPEC.',
+    accept: '.xlsx,.xlsm,.xltx,.xltm,.pptx',
     multiple: false,
     directory: false,
     icon: FileText,
@@ -187,6 +188,7 @@ const requiredKinds = sourceKinds.filter((kind) => !kind.optional);
 const KIEU_FORM = {
   mat: 'nhận ra bảng MAT',
   slot: 'nhận ra form RFA (ô tô vàng)',
+  pptx: 'nhận ra form RFA PowerPoint — mỗi shape chữ trên slide là một ô nhận giá trị',
   spec: 'nhận ra mẫu SPEC — bàn mapping nối thẳng vào khối, và đổ hồ sơ ở chặng Đổ SPEC',
 };
 
@@ -538,6 +540,15 @@ function App() {
   /** Đọc thử một file trước khi nhận nó làm form mẫu. */
   async function checkFormFile(file, project) {
     let book = null;
+    /* Form RFA PowerPoint: đọc shape trên slide, không đọc như workbook. */
+    if (isPptxName(file.name)) {
+      try {
+        const layout = await readPptxSlotLayout(await file.arrayBuffer());
+        return { ok: true, kind: 'pptx', slots: layout.slots.length };
+      } catch (error) {
+        return { ok: false, message: `Không đọc được ${file.name} làm form RFA PowerPoint: ${error.message} Form đang dùng giữ nguyên.` };
+      }
+    }
     try {
       book = await readWorkbook(await file.arrayBuffer(), file.name, { lazyImages: true });
       return formFileVerdict(book, file.name, savedSlotLayout(project));
@@ -2066,6 +2077,22 @@ function ExtractStage({
     let cancelled = false;
     if (!needsFormLayout) return undefined;
     if (loadedForm.current === formSignature) return undefined;
+    /*
+     * Form RFA PowerPoint: bố cục là các shape chữ trên slide, cùng bộ trường và
+     * cùng đơn công thức (`slotRecipes`) với RFA Excel — tab Mapping / Form
+     * dùng nguyên như form ô vàng.
+     */
+    if (activeProject?.id && formSource?.storedName && isPptxName(formSource.storedName)) {
+      fetchFile(activeProject.id, 'form', formSource.storedName)
+        .then((buffer) => readPptxSlotLayout(buffer, config?.slotFields || {}))
+        .then((slots) => {
+          if (cancelled) return;
+          loadedForm.current = formSignature;
+          setFormLayout({ meta: { id: fileKey('form', formSource.name), name: formSource.name }, layout: null, kind: 'slot', pptx: true, slots });
+        })
+        .catch(() => { if (!cancelled) { loadedForm.current = ''; setFormLayout(null); } });
+      return () => { cancelled = true; };
+    }
     if (!activeProject?.id || !formSource?.storedName || !isReadableWorkbook(formSource.storedName)) {
       setFormLayout(null);
       return undefined;
@@ -2408,6 +2435,7 @@ function ExtractStage({
 
   async function slotLayoutNow(template) {
     if (formLayout) return isSlotForm ? formLayout.slots : null;
+    if (isPptxName(formSource?.storedName)) return readPptxSlotLayout(template.slice(0), config?.slotFields || {});
     const book = await readWorkbook(template.slice(0), formSource?.storedName || 'form.xlsx');
     try {
       if (isMatTableForm(book)) return null;
@@ -2421,6 +2449,8 @@ function ExtractStage({
   async function buildExportBuffer() {
     const formFile = activeProject.sources.form?.[0];
     if (!formFile?.storedName || !exportRecords.length) return null;
+    /* Double check so file Excel; form PowerPoint không có bản Excel để so. */
+    if (isPptxName(formFile.storedName)) return null;
     const template = await fetchFile(activeProject.id, 'form', formFile.storedName);
     const slotLayout = await slotLayoutNow(template);
     if (slotLayout) {
@@ -2489,6 +2519,30 @@ function ExtractStage({
     try {
       const template = await fetchFile(activeProject.id, 'form', formFile.storedName);
       const slotLayout = await slotLayoutNow(template);
+      if (slotLayout && isPptxName(formFile.storedName)) {
+        const result = await buildSlotPptx(template, {
+          records: exportRecords,
+          layout: slotLayout,
+          recipes: config?.slotRecipes || {},
+          specByCode,
+          onProgress: (done, total) => setExportState({ busy: true, message: `Đang dựng slide ${done}/${total}...` }),
+        });
+        const name = `${activeProject.name.replace(/[\/:*?"<>|]/g, '-')} - RFA.pptx`;
+        downloadBlob(name, result.blob);
+        const shrunk = Object.values(result.tally).reduce((a, t) => a + t.thuChu, 0);
+        const unknown = slotLayout.slots.filter((s) => !s.field && !s.chosen).map((s) => s.cell);
+        setExportState({
+          busy: false,
+          message: `Đã xuất ${name}: ${result.slideCount} slide, mỗi mã một slide theo form PowerPoint (master giữ nguyên).`
+            + ` ${shrunk} ô thu nhỏ chữ cho vừa khung, không ô nào đẩy sang trang mới.`
+            + `${result.overflow.length ? ` ⚠ ${result.overflow.length} ô vẫn dài hơn khung ở cỡ chữ nhỏ nhất: ${result.overflow.slice(0, 4).map((o) => `${o.code} · ${o.title}`).join('; ')} — rút gọn nội dung hoặc nới shape trên form.` : ''}`
+            + ` ${result.warnings.length} ô cảnh báo (chữ đỏ đậm) trên ${result.warnSlides} slide.`
+            + `${unknown.length ? ` ${unknown.length} shape chưa biết là trường nào (${unknown.join(', ')}) — để trống; chỉ định ở tab Mapping.` : ''}`
+            + `${skippedRecords - statusSkipped > 0 ? ` Bỏ qua ${skippedRecords - statusSkipped} mã đang tắt.` : ''}`
+            + `${statusSkipped > 0 ? ` Chỉ xuất trạng thái đã chọn — bỏ qua ${statusSkipped} mã.` : ''}`,
+        });
+        return;
+      }
       if (slotLayout) {
         const result = await buildSlotWorkbook(template, {
           records: exportRecords,

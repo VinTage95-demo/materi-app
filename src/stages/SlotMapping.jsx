@@ -447,8 +447,18 @@ export default function SlotMapping({
               {layout.from ? ` từ ${layout.from}` : ''}.{layout.missing?.length ? ` Không thấy nhãn của: ${layout.missing.join(', ')}.` : ''}
             </p>
           )}
+          {layout.source === 'pptx' && (
+            <p className="slot-source-note">
+              Form PowerPoint: {layout.inferred
+                ? `slide trống nên Ti-MAT suy ${layout.slots.length} ô nhận giá trị từ nhãn còn trống trên slide master (khung chữ dựng khi xuất, form gốc không đổi)`
+                : `${layout.slots.length} shape chữ trên slide là ${layout.slots.length} ô nhận giá trị, theo thứ tự hiển thị`}
+              ({layout.slots.map((s) => `${s.order}. ${s.cell} → ${s.field ? s.title.split(' / ')[0] : '?'}`).join(' · ')}).
+              Trường của mỗi shape lấy theo nhãn in trên slide master gần nó; đặt tên shape (Selection Pane) theo tên trường cũng được.
+              Cùng đơn công thức với form RFA Excel. Mỗi mã một slide; chữ dài thì thu cỡ cho vừa khung, không sang trang.
+            </p>
+          )}
           <p>
-            {layout.slots.length} ô {layout.source === 'mau' || !layout.source ? 'vàng ' : ''}nhận giá trị trên sheet “{layout.sheetName}”
+            {layout.slots.length} ô {layout.source === 'mau' || !layout.source ? 'vàng ' : ''}nhận giá trị trên {layout.source === 'pptx' ? '' : 'sheet '}“{layout.sheetName}”
             {layout.checkboxes.length ? ` · ${layout.checkboxes.length} ô tích để nguyên` : ''}
             {layout.logos.length ? ` · logo ${layout.logos.join(', ')} giữ nguyên` : ''}.
             {' '}Mỗi mã một sheet, định dạng lấy theo đúng form master. Kéo trường bên trái thả vào ô vàng để nối

@@ -139,7 +139,7 @@ export function slotLabelKey(label, fallback = '') {
 }
 
 /* Ô nối tiếp mang nhãn của ô cha, đánh số #2, #3…; nhãn quy về trường. */
-function nameSlots(slots, overrides = {}) {
+export function nameSlots(slots, overrides = {}) {
   const labelOf = new Map();
   const byCell = Object.fromEntries(slots.map((s) => [s.cell, s]));
   slots.forEach((s) => {
